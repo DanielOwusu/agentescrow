@@ -20,8 +20,7 @@ Every claim the code or the application depends on, with where it was checked. O
 | E12 | `giveFeedback(uint256,int128,uint8,string,string,string,string,bytes32)` reverts if `isAuthorizedOrOwner(msg.sender, agentId)` ("Self-feedback not allowed") or if the agent doesn't exist | `ReputationRegistryUpgradeable.sol` @ erc-8004-contracts `b9e466c` | 2026-12-11 |
 | E13 | `getSummary(agentId, address[] clients, tag1, tag2)` reverts on an empty client list; returns `(uint64 count, int128 summaryValue, uint8 decimals)` | same | 2026-12-11 |
 | E14 | Identity `getAgentWallet(agentId)` reads metadata "agentWallet"; the wallet is cleared on NFT transfer | `IdentityRegistryUpgradeable.sol` @ b9e466c | 2026-12-11 |
-| E15 | Self Agent ID registry is listed as mainnet `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944`, Sepolia `0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379` | selfxyz/self-agent-id README @ `602d2da` | 2026-12-11 (onchain check pending) |
-
+| E15 | Self Agent ID registry is listed as mainnet `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944`, Sepolia `0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379` | selfxyz/self-agent-id README @ `602d2da` | 2026-12-11 (verified onchain: code present, `name()`="Self Agent ID") |
 | E16 | Hook-written feedback is accepted by the **real** Celo mainnet ERC-8004 Reputation Registry (contract `msg.sender` is OK); `complete()` incl. hook + feedback write ≈ 347k gas | `forge test --match-path test/fork/* --fork-url https://forno.celo.org` | 2026-12-11 |
 | E17 | Self registry `maxAgentsPerHuman()` = 10 on mainnet, 0 (unlimited) on Sepolia | onchain read | 2026-12-11 |
 | E18 | anvil's well-known test accounts carry EIP-7702 delegation code on Celo Sepolia (`0xef0100…`), and ERC-8004 `register` (ERC-721 safeMint) reverts for them. Smart accounts without `onERC721Received` cannot register agents | `cast code`, local e2e | 2026-12-11 |
