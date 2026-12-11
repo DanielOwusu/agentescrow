@@ -460,7 +460,7 @@ export class AgentEscrow {
   } = {}): Promise<Array<{ agentId: bigint; tokenURI: string | null; capabilities: string[]; reputation: VerifiedReputation }>> {
     const outcomes = await this.getOutcomes();
     const ids = new Set<bigint>([...(opts.candidates ?? []), ...outcomes.filter((o) => o.agentId !== 0n).map((o) => o.agentId)]);
-    const fetchFile = opts.fetchFile ?? defaultFetchFile;
+    const fetchFile = opts.fetchFile ?? fetchRegistrationFile;
     const res = [];
     for (const agentId of ids) {
       const reputation = await this.getVerifiedReputation(agentId, { mode: opts.mode ?? "both", outcomes });
@@ -641,7 +641,8 @@ function tryDecode(abi: Abi, log: Log): DecodedEvent | null {
   }
 }
 
-async function defaultFetchFile(uri: string): Promise<Partial<RegistrationFile>> {
+/** Reads an ERC-8004 registration file from a data:, ipfs:// or http(s) URI. */
+export async function fetchRegistrationFile(uri: string): Promise<Partial<RegistrationFile>> {
   let url = uri;
   if (uri.startsWith("ipfs://")) url = `https://ipfs.io/ipfs/${uri.slice(7)}`;
   if (uri.startsWith("data:application/json;base64,")) {

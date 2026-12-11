@@ -40,3 +40,22 @@ Format: context, options, choice, reason.
 ## D-009: Reject feedback only from Submitted (2026-12-11)
 - Context: an evaluator can reject while Funded, before the provider has had a chance to submit.
 - Choice: negative feedback is written only if the job was Submitted when rejected (and STRICT mode). A reject from Funded is skipped with "rejected-before-submit". Open-state rejects (client/provider cancel) are never scored.
+
+## D-010: Deliverable URL convention for reference agents (2026-12-11)
+- Context: ERC-8183 stores only a `bytes32` deliverable hash. The validator needs the content, and the core has no URI field.
+- Options: (a) put a URI in `submit` `optParams` (the core passes it only to the hook, not to events), (b) an extra registry contract, (c) a URL convention derived from the provider's ERC-8004 registration file.
+- Choice: (c). The provider serves job N at `<origin of its agentescrow service endpoint>/deliverables/<core>/<N>.json`. The onchain hash binds the content, so the URL needs no trust; a provider that does not serve it gets rejected (`deliverable-unavailable`) after 5 attempts.
+- Reason: no new contract, no core change, and any validator can find the content from chain data plus the registration file.
+
+## D-011: Reference agents read Celo mainnet oracle data, whatever chain the job settles on (2026-12-11)
+- Context: the provider sells Mento FX rate snapshots. Testnet jobs still need real data so the validator's check means something.
+- Choice: provider and validator always read Mento SortedOracles on Celo mainnet (read-only, `DATA_RPC_URL`). The snapshot names its source chain, oracle and block, and is bound to `(chainId, core, jobId)` of the job so it cannot be replayed into another job.
+- Validator rule: an exact match when the oracle report is unchanged; within 100 bps when the oracle has updated since; report age at most 3 days (the observed median age was about 22 hours, E21). The tolerance values are reference defaults, not a claim about FX accuracy.
+
+## D-012: Attribution tag on every agent transaction (2026-12-11)
+- Context: Celo's ERC-8021 attribution tags credit onchain activity to an app. Any `[a-z0-9_]{1,32}` code is valid.
+- Choice: the reference agents append `toDataSuffix("agentescrow")` (`@celo/attribution-tags` 0.7.0) to all calldata through the SDK's `dataSuffix` option. Solidity ignores trailing calldata, which the local demo shows end to end. We add no platform codes, since those belong to the platform (per the Celo docs). If Celo issues the project a code, it is added alongside ours.
+
+## D-013: Reference-agent prices sit above `minFeedbackBudget` (2026-12-11)
+- Context: the first demo priced jobs at 0.05 USDC, below the deployed `minFeedbackBudget` of 0.10. The jobs settled but correctly earned no reputation.
+- Choice: provider default price 0.15 USDC and buyer default cap 0.20 USDC. The provider warns at startup if its price is below the hook's `minFeedbackBudget`.

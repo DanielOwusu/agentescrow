@@ -32,7 +32,7 @@ Mainnet jobs will be listed here (settled, rejected, expired, plus the hook's fe
 What exists today, reproducible from a clean checkout:
 - `forge test`: 57 unit, fuzz and invariant tests, including named exploit tests (see below).
 - `forge test --match-path "test/fork/*" --fork-url https://forno.celo.org`: against the **real** Celo mainnet ERC-8004 registry, the hook's feedback write is accepted, real USDC settles, and the operator-dodge guard holds.
-- `./scripts/e2e-local.sh`: full flow on a fork of Celo Sepolia with the real registries. It covers register agent → create → budget → fund → submit → validator-signed verdict relayed by a third party → settle → escrow-backed feedback → independent verify, plus a rejection, an expiry, a STRICT-mode guard, the CLI, the indexer, and a stock MCP client over HTTP. Runtime is about 75 seconds.
+- `./scripts/e2e-local.sh`: full flow on a fork of Celo Sepolia with the real registries. It covers register agent → create → budget → fund → submit → validator-signed verdict relayed by a third party → settle → escrow-backed feedback → independent verify, plus a rejection, an expiry, a STRICT-mode guard, the CLI, the indexer, and a stock MCP client over HTTP. It ends with the [reference agents](agents/README.md): a buyer hires an honest rates provider (approved, scored) and a faulty one (the validator catches a 5% skew, so the job is rejected and refunded), plus an x402 `402` check against Celo's Sepolia facilitator.
 
 ## How it works
 
@@ -72,7 +72,8 @@ Receipt hash, recomputable by anyone:
 | ERC-8183 (Agentic Commerce) | Job escrow and state machine. Reference implementation, unmodified, pinned |
 | ERC-8004 (Trustless Agents) | Agent identity, and the reputation registry the hook writes to |
 | Self Agent ID | Proof of unique human; `sameHuman` blocks one person from playing two roles |
-| x402 | Instant micro-payments for provider quotes (reference agents) |
+| x402 | Instant micro-payments for provider quotes (reference agents; Celo facilitator) |
+| ERC-8021 attribution | Every reference-agent transaction carries the `agentescrow` code |
 | MCP, A2A | Agent interfaces to all of the above |
 
 ## Use it
@@ -130,7 +131,7 @@ No outside integrators yet. This section will list them with their own transacti
 
 ## Repo layout
 
-`contracts/` (Foundry; `vendor/erc-8183-base-contracts` pinned, zero diff) · `packages/sdk` · `packages/bridge` (MCP + A2A) · `packages/cli` · `packages/indexer` · `scripts/` (e2e, deploy) · `docs/`
+`contracts/` (Foundry; `vendor/erc-8183-base-contracts` pinned, zero diff) · `packages/sdk` · `packages/bridge` (MCP + A2A) · `packages/cli` · `packages/indexer` · `agents/` (reference buyer, provider, validator) · `scripts/` (e2e, deploy, agents demo) · `docs/`
 
 ## License
 

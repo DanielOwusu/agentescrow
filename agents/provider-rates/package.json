@@ -1,0 +1,25 @@
+{
+  "name": "@agentescrow/agent-provider-rates",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference provider agent: sells signed Mento FX rate snapshots through AgentEscrow jobs, with an x402-priced /quote.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@agentescrow/sdk": "workspace:*",
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
+    "@x402/express": "2.34.0",
+    "express": "^4.22.3",
+    "viem": "2.58.13",
+    "@agentescrow/agents-common": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.25"
+  }
+}

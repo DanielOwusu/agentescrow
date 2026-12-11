@@ -1,0 +1,21 @@
+{
+  "name": "@agentescrow/agent-buyer-treasury",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference buyer agent: finds a rates provider by escrow-backed reputation, pays its x402 quote, hires it through an AgentEscrow job.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "test": "vitest run --passWithNoTests",
+    "build": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@agentescrow/sdk": "workspace:*",
+    "@x402/core": "2.34.0",
+    "@x402/evm": "2.34.0",
+    "@x402/fetch": "2.34.0",
+    "viem": "2.58.13",
+    "@agentescrow/agents-common": "workspace:*"
+  }
+}

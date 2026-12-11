@@ -14,6 +14,15 @@
 - CLI (`agentescrow verify`) and indexer (SQLite + HTTP receipts/reputation/evidence page). 5 tests.
 - `scripts/e2e-local.sh`: full flow on an anvil fork of Celo Sepolia with the real registries. **Passes in ~60s**, including CLI verify and indexer.
 
+- Bridge (`packages/bridge`): MCP server with 12 tools (stdio + Streamable HTTP, keyless by default) and an A2A card. 7 tests.
+- Reference agents (`agents/`), 11 tests:
+  - `provider-rates` sells Mento rate snapshots, with an x402 `/quote`
+  - `validator-basic` re-reads the oracle and signs and relays verdicts
+  - `buyer-treasury` hires by verified reputation and falls back past dead providers
+- `scripts/agents-demo.ts`: the honest job is approved and scored; the faulty provider's 5% skew is caught and rejected; the x402 `402` is checked against the real Sepolia facilitator; the ERC-8021 `agentescrow` tag is present on agent transactions. It also ran as three separate processes. The full `e2e-local.sh` prints `LOCAL STACK OK`.
+- Research: R7 (x402) verified against Celo docs and live `/supported`. R14 done: the form fields are in `docs/research/R14-frontier-form.md`. `docs/application-draft.md` is written field by field (local only, gitignored: it holds KYC fields).
+- Decisions D-010 to D-013, evidence E20 to E27. Celopedia installed locally (gitignored).
+
 ### Gates
 - G0: upstream tests pass ✅. R1/R3/R4/R6 notes ✅. Prezenti asked ✅ (already done by Daniel).
 - G1: all tests green ✅. Fork test shows a real feedback write from the hook ✅. Threat model drafted ✅.
@@ -23,10 +32,12 @@
 - Testnet CELO from faucet.celo.org for 4 fresh Sepolia keys (deployer, buyer, provider, validator).
 - Self Agent ID registration: STRICT jobs need **three different passport holders** (client, provider, validator), see R6.
 - Safe on Celo mainnet with a second signer.
+- Application fields only Daniel can fill: team name, website, X handle, KarmaGAP profile, KYC name/email/country, logo, delivery address, "worked with" (formal engagements only), and past distribution examples.
+- x402 API key from the x402.celo.org dashboard (only needed for the provider to *settle* paid quotes).
 
 ### Next
-- Reference agents (provider-rates with x402 `/quote`, buyer-treasury, validator-basic).
-- MCP bridge plus A2A card.
-- README, llms.txt, AGENTS.md, skill file.
-- Application draft against the real form fields (R14).
-- Safe transaction batch and mainnet runbook.
+- R15 (ERC-8210) and R16 (AgentFi ReputationHook review, other collusion work), then `docs/related-work.md`. These fill the `[VERIFY]` part of the application draft.
+- Safe transaction batch and mainnet runbook (5+ varied jobs incl. a rejection, an expiry and a recorded same-human STRICT revert).
+- Live Sepolia run as soon as the 4 testnet addresses are funded.
+- `docs/architecture.md`; research R2, R5, R10–R13.
+- Phase 5: raw-vs-verified explorer, outreach drafts, upstream post draft, demo video script.

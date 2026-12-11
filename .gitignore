@@ -15,3 +15,9 @@ coverage/
 
 # Private planning notes (kept local)
 CLAUDE.md
+.claude/skills/celopedia-skill/
+.gstack/
+# Application draft holds KYC fields; kept local
+docs/application-draft.md
+# reference agent data
+agents/*/data/

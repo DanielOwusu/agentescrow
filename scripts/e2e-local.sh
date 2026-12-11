@@ -46,4 +46,6 @@ trap 'kill $ANVIL_PID $IDX_PID $BR_PID 2>/dev/null || true' EXIT
 for _ in $(seq 1 30); do curl -sf localhost:8798/health >/dev/null 2>&1 && break; sleep 1; done
 curl -s localhost:8798/.well-known/agent-card.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);console.log('A2A card:',c.name,'skills',c.skills.map(x=>x.id).join(','))})"
 npx tsx scripts/mcp-smoke.ts http://localhost:8798/mcp 1
+echo; echo "== Reference agents: buyer-treasury, provider-rates (honest + faulty), validator-basic =="
+npx tsx scripts/agents-demo.ts --deployment "$DEP" --rpc "$RPC" --local
 echo "LOCAL STACK OK"
