@@ -110,7 +110,7 @@ Scored jobs are `JobOutcome` events with `scored = true` from AgentEscrow hooks:
   - gas starvation of the feedback call
 - Failure injection: a reverting registry and a gas-burning registry. Settlement still succeeds in both.
 - Slither: 0 high, 0 medium. 2 low, triaged in [docs/security/slither.md](docs/security/slither.md).
-- [Threat model](docs/threat-model.md) · [Decision log](docs/decisions.md) · [Evidence log](docs/evidence.md) · [Research notes](docs/research/)
+- [Threat model](docs/threat-model.md) · [Related work](docs/related-work.md) · [Decision log](docs/decisions.md) · [Evidence log](docs/evidence.md) · [Research notes](docs/research/)
 
 Built with Claude Code and reviewed by a human. See the decision log and tests.
 
@@ -126,6 +126,7 @@ No outside integrators yet. This section will list them with their own transacti
 - STRICT mode needs three distinct passport holders per job: client, provider and validator.
 - The validator set of `SignedVerdictEvaluator` is managed by the Safe (threshold 1 in v1).
 - Milestone claims are disabled on hooked jobs in v1.
+- No revoke path: a wrong verdict stays on record, attributed to its validator.
 - USDC/USDT issuers can freeze tokens, which would lock escrow. Amounts are small by design.
 - `getSummary` loops over all of an agent's hook feedback. That is fine off-chain, but not for onchain consumers at scale.
 

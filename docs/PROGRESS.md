@@ -7,7 +7,7 @@
 - ERC-8183 reference vendored at `142e669c` (submodule, zero diff). Upstream tests 76/76.
 - Research: R1, R3/R4, R6 written; R8/R9 basics verified onchain (chain IDs, token decimals). Evidence E1–E19.
 - Contracts: `CeloTrustHook` and `SignedVerdictEvaluator`.
-  - 57 unit/fuzz/invariant tests plus 4 Celo mainnet-fork tests, all green.
+  - 60 unit/fuzz/invariant tests plus 4 Celo mainnet-fork tests, all green.
   - Slither: 0 high, 0 medium, 2 low (triaged).
 - Decisions D-001 to D-009. Threat model drafted (T1–T18).
 - SDK (`packages/sdk`): lifecycle, signed verdicts, verified reputation, receipts, verify. 11 tests.
@@ -21,6 +21,7 @@
   - `buyer-treasury` hires by verified reputation and falls back past dead providers
 - `scripts/agents-demo.ts`: the honest job is approved and scored; the faulty provider's 5% skew is caught and rejected; the x402 `402` is checked against the real Sepolia facilitator; the ERC-8021 `agentescrow` tag is present on agent transactions. It also ran as three separate processes. The full `e2e-local.sh` prints `LOCAL STACK OK`.
 - Research: R7 (x402) verified against Celo docs and live `/supported`. R14 done: the form fields are in `docs/research/R14-frontier-form.md`. `docs/application-draft.md` is written field by field (local only, gitignored: it holds KYC fields).
+- R15/R16 written (ERC-8210 draft plus discussion thread; AgentFi ReputationHook review), and public `docs/related-work.md`. AgentFi's try/catch decoding finding was checked against our hook: it cannot brick our settlement. New threat-model entries T19 (expiry race, 3 new tests) and T20 (no revoke path). The application draft's `[VERIFY]` section is now filled in.
 - Decisions D-010 to D-013, evidence E20 to E27. Celopedia installed locally (gitignored).
 
 ### Gates
@@ -36,7 +37,6 @@
 - x402 API key from the x402.celo.org dashboard (only needed for the provider to *settle* paid quotes).
 
 ### Next
-- R15 (ERC-8210) and R16 (AgentFi ReputationHook review, other collusion work), then `docs/related-work.md`. These fill the `[VERIFY]` part of the application draft.
 - Safe transaction batch and mainnet runbook (5+ varied jobs incl. a rejection, an expiry and a recorded same-human STRICT revert).
 - Live Sepolia run as soon as the 4 testnet addresses are funded.
 - `docs/architecture.md`; research R2, R5, R10–R13.

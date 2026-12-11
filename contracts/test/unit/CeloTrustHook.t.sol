@@ -378,6 +378,46 @@ contract CeloTrustHookTest is Base {
         assertEq(reputation.count(providerAgentId), 0);
     }
 
+    // Expiry race on Submitted jobs (cf. AgentFi review F7). The unmodified core lets the evaluator settle a
+    // Submitted job until someone calls claimRefund, which itself waits for expiredAt + 1h grace.
+    // Whichever lands first decides; the hook must record exactly one consistent outcome.
+
+    function test_expiryRace_withinGrace_refundBlocked_evaluatorCompletes() public {
+        uint256 id = _submitted(strictHook, evaluator, BUDGET);
+        vm.warp(block.timestamp + 1 days + 30 minutes); // past expiredAt, inside the grace period
+        vm.expectRevert(ERC8183.GracePeriodActive.selector);
+        core.claimRefund(id);
+        vm.prank(evaluator);
+        core.complete(id, bytes32("late but valid"), "");
+        assertEq(reputation.count(providerAgentId), 1);
+        assertEq(reputation.get(providerAgentId, 0).value, 100);
+        vm.expectRevert(CeloTrustHook.NotExpired.selector);
+        strictHook.recordExpiry(id);
+    }
+
+    function test_expiryRace_afterGrace_completeFirst_refundReverts() public {
+        uint256 id = _submitted(strictHook, evaluator, BUDGET);
+        vm.warp(block.timestamp + 2 days);
+        vm.prank(evaluator);
+        core.complete(id, bytes32("ok"), "");
+        vm.expectRevert(ERC8183.WrongStatus.selector);
+        core.claimRefund(id);
+        assertEq(reputation.count(providerAgentId), 1);
+    }
+
+    function test_expiryRace_afterGrace_refundFirst_completeReverts_noPenalty() public {
+        uint256 id = _submitted(strictHook, evaluator, BUDGET);
+        vm.warp(block.timestamp + 2 days);
+        core.claimRefund(id);
+        vm.prank(evaluator);
+        vm.expectRevert(ERC8183.WrongStatus.selector);
+        core.complete(id, bytes32("too late"), "");
+        vm.expectEmit(true, false, false, true, address(strictHook));
+        emit CeloTrustHook.FeedbackSkipped(id, "evaluator-timeout");
+        strictHook.recordExpiry(id);
+        assertEq(reputation.count(providerAgentId), 0);
+    }
+
     function test_recordExpiry_unfunded_skipped() public {
         uint256 id = _create(strictHook, evaluator, providerAgentId);
         vm.warp(block.timestamp + 2 days);

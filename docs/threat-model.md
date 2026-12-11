@@ -39,10 +39,13 @@ Status: **unaudited**. Built with Claude Code and reviewed by a human. See `docs
 | T16 | Stuck funds | Core `claimRefund` is permissionless and not hookable. The hook can't block refunds | invariant `coreBalanceMatchesOpenEscrow` |
 | T17 | Hook detached by the admin (`batchDetachHook`) mid-job | The job continues as vanilla ERC-8183 with no feedback. Visible onchain (`HookDetached`) | n/a |
 | T18 | Stablecoin blacklist or pause (USDC/USDT issuers) freezes escrow | Inherent to the tokens. Documented. Small amounts only | n/a |
+| T19 | Expiry race on a Submitted job: the evaluator settles late, or the client refunds first after the 1h grace | Inherent to the unmodified core (first call wins). The hook records exactly one outcome either way, and an expiry from Submitted is never charged to the provider (D-008) | `test_expiryRace_*` (3 tests) |
+| T20 | A wrong verdict cannot be revoked | By design: the hook has no owner, so no one can rewrite feedback. The verdict stays attributable (`JobOutcome` plus the validator in `VerdictRelayed`), and consumers can discount a validator. A revoke path would need an admin power, so it is roadmap only | n/a |
 
 ## Known limitations (state these in README and application)
 - Unaudited. Slither: 0 high/medium, 2 low (triaged in `docs/security/slither.md`).
 - Self proves unique humans, not independent humans (T7).
 - The core admin is powerful (T15, `emergencyWithdraw`).
 - STRICT mode needs three distinct passport holders per job (client, provider, validator).
+- No revoke path for a wrong verdict (T20).
 - Reputation reads (`getSummary`) loop over all hook feedback for an agent: fine for off-chain reads, unsuitable for onchain consumers at scale.
