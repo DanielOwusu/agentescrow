@@ -18,9 +18,8 @@ import {ERC8183} from "erc8183/ERC8183.sol";
  *      Evaluator fees are expected to be 0 on our core deployment; this contract has no withdraw function.
  */
 contract SignedVerdictEvaluator is EIP712 {
-    bytes32 public constant VERDICT_TYPEHASH = keccak256(
-        "Verdict(address core,uint256 jobId,bool approve,bytes32 reasonHash,uint256 nonce,uint256 deadline)"
-    );
+    bytes32 public constant VERDICT_TYPEHASH =
+        keccak256("Verdict(address core,uint256 jobId,bool approve,bytes32 reasonHash,uint256 nonce,uint256 deadline)");
 
     ERC8183 public immutable core;
     address public immutable validatorAdmin;
@@ -88,12 +87,13 @@ contract SignedVerdictEvaluator is EIP712 {
         nonces[jobId] = nonce + 1;
 
         bytes memory opt = abi.encode(validator);
+        // Emitted before the core call; if the call reverts the whole tx (and the event) reverts.
+        emit VerdictRelayed(jobId, validator, approve, reasonHash, msg.sender);
         if (approve) {
             core.complete(jobId, reasonHash, opt);
         } else {
             core.reject(jobId, reasonHash, opt);
         }
-        emit VerdictRelayed(jobId, validator, approve, reasonHash, msg.sender);
     }
 
     function _setValidator(address validator, bool authorized) internal {

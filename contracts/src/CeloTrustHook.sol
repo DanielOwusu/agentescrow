@@ -89,9 +89,7 @@ contract CeloTrustHook is IERC8183Hook {
 
     // ──────────────────── Events ────────────────────
 
-    event JobBound(
-        uint256 indexed jobId, uint256 indexed agentId, address client, address provider, address evaluator
-    );
+    event JobBound(uint256 indexed jobId, uint256 indexed agentId, address client, address provider, address evaluator);
     /// @notice Emitted once per terminal job. `scored` = the outcome counts toward reputation.
     event JobOutcome(
         uint256 indexed jobId,
@@ -252,9 +250,7 @@ contract CeloTrustHook is IERC8183Hook {
     }
 
     function feedbackURI(uint256 jobId) public view returns (string memory) {
-        return string.concat(
-            receiptsBaseURI, "/receipts/", address(core).toHexString(), "/", jobId.toString(), ".json"
-        );
+        return string.concat(receiptsBaseURI, "/receipts/", address(core).toHexString(), "/", jobId.toString(), ".json");
     }
 
     // ──────────────────── Internal: gates ────────────────────
@@ -397,22 +393,13 @@ contract CeloTrustHook is IERC8183Hook {
         }
     }
 
-    function _outcome(
-        uint256 jobId,
-        JobRecord storage r,
-        ERC8183.Job memory job,
-        bool scored,
-        int128 value,
-        bytes32 h
-    ) internal {
+    function _outcome(uint256 jobId, JobRecord storage r, ERC8183.Job memory job, bool scored, int128 value, bytes32 h)
+        internal
+    {
         emit JobOutcome(jobId, r.agentId, uint8(job.status), scored, value, h, block.timestamp);
     }
 
-    function _feedbackHash(uint256 jobId, ERC8183.Job memory job, bytes32 deliverable)
-        internal
-        view
-        returns (bytes32)
-    {
+    function _feedbackHash(uint256 jobId, ERC8183.Job memory job, bytes32 deliverable) internal view returns (bytes32) {
         return computeFeedbackHash(
             jobId,
             job.client,

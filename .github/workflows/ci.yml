@@ -1,0 +1,51 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Vendored ERC-8183 has zero diff
+        run: test -z "$(git -C vendor/erc-8183-base-contracts status --porcelain)" && test "$(git -C vendor/erc-8183-base-contracts rev-parse HEAD)" = "142e669c1fd318486a4628395b629f033654dd06"
+      - run: forge fmt --check src
+      - run: forge build --sizes
+      - run: forge test -vv
+        env:
+          FOUNDRY_PROFILE: ci
+      - name: Celo mainnet fork tests
+        run: forge test --match-path "test/fork/*" --fork-url https://forno.celo.org -vv
+
+  slither:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: crytic/slither-action@v0.4.0
+        with:
+          target: contracts
+          slither-args: --filter-paths "vendor|test|script" --exclude-dependencies
+          fail-on: medium
+
+  typescript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -r build
+      - run: pnpm -r test
