@@ -67,7 +67,7 @@ describe("scoreReputation", () => {
     expect(r.jobs).toBe(0);
   });
 
-  it("two colluding humans cap confidence at 0.4 no matter how many jobs (CLAUDE.md §19.2)", () => {
+  it("two colluding humans cap confidence at 0.4 no matter how many jobs (threat model T7)", () => {
     const jobs = Array.from({ length: 50 }, (_, i) =>
       outcome({ jobId: BigInt(i), client: A(1 + (i % 2)), clientHuman: BigInt(1 + (i % 2)), settledAt: BigInt(i * 7200) }),
     );

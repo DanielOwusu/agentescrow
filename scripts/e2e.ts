@@ -8,7 +8,7 @@
  *   pnpm e2e --deployment contracts/deployments/11142220.json --rpc http://127.0.0.1:8546 --local
  *        (anvil fork; uses anvil's public test keys and can warp time)
  *
- * Mainnet is never run from here without Daniel's approval (CLAUDE.md §0.7).
+ * Mainnet requires the explicit --i-have-daniels-approval flag: mainnet actions are approved by the project owner.
  */
 import { readFileSync } from "node:fs";
 import {

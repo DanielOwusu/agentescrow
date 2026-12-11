@@ -6,14 +6,14 @@ Format: context, options, choice, reason.
 - Context: ERC-8183 already standardizes agent job escrow.
 - Options: (a) custom escrow; (b) fork and modify the reference; (c) deploy the reference unmodified and add a hook.
 - Choice: (c).
-- Reason: standards alignment, smaller new audit surface, and ERC-8210 compatibility. See CLAUDE.md §2.
+- Reason: standards alignment, smaller new audit surface, and ERC-8210 compatibility. A reviewer could see a reference deployment as a wrapper, so all new code (hook, evaluator, SDK, bridge, verifier) is listed separately in the README.
 
 ## D-002: Pin `erc-8183/base-contracts` at `142e669c1fd318486a4628395b629f033654dd06` (2026-12-11)
 - Latest `main` on the day. 76/76 upstream tests pass. Vendored as a git submodule so zero diff is checkable with `git -C contracts/vendor/erc-8183-base-contracts status`.
 - Our Foundry project reuses the submodule's OpenZeppelin 5.6.1 and forge-std, so the core compiles with exactly the dependencies upstream tests ran with.
 
 ## D-003: Read providerAgentId from the core, no `registerJob` (2026-12-11)
-- Context: CLAUDE.md §6.2 suggested `hook.registerJob` if the core can't pass the agent ID.
+- Context: the original design had a `hook.registerJob(jobId, agentId)` call in case the core could not pass the agent ID.
 - Finding: the core stores `providerAgentId` in the Job struct. It is set at `createJob`/`setProvider`, and can't change once a provider is set.
 - Choice: the hook reads `core.getJob(jobId).providerAgentId` at `fund` and snapshots it in `jobAgent[jobId]`. The extra transaction and API surface are not needed.
 

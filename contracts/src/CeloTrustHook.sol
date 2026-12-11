@@ -355,7 +355,7 @@ contract CeloTrustHook is IERC8183Hook {
         // Rejected after funding.
         bytes32 h = _feedbackHash(jobId, job, r.deliverable);
         if (mode != Mode.STRICT) {
-            // OPEN: the evaluator may be the client's friend; never write negative feedback (CLAUDE.md §6.2).
+            // OPEN: the evaluator may be the client's friend; never write negative feedback (D-009, threat model T2).
             _outcome(jobId, r, job, false, VALUE_FAILURE, h);
             emit FeedbackSkipped(jobId, "untrusted-evaluator");
             return;

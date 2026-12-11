@@ -12,3 +12,6 @@ contracts/broadcast/**/dry-run/
 .DS_Store
 coverage/
 .claude/settings.local.json
+
+# Private planning notes (kept local)
+CLAUDE.md

@@ -23,7 +23,6 @@
 - Testnet CELO from faucet.celo.org for 4 fresh Sepolia keys (deployer, buyer, provider, validator).
 - Self Agent ID registration: STRICT jobs need **three different passport holders** (client, provider, validator), see R6.
 - Safe on Celo mainnet with a second signer.
-- Decision: is `CLAUDE.md` (grant strategy, Prezenti email notes) OK to publish in the public repo?
 
 ### Next
 - Reference agents (provider-rates with x402 `/quote`, buyer-treasury, validator-basic).
