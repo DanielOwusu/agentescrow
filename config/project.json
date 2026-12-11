@@ -1,0 +1,29 @@
+{
+  "name": "AgentEscrow",
+  "slug": "agentescrow",
+  "tagline": "Reputation you have to pay for.",
+  "license": "MIT",
+  "erc8183Pin": "142e669c1fd318486a4628395b629f033654dd06",
+  "chains": {
+    "celo": {
+      "chainId": 42220,
+      "rpc": "https://forno.celo.org",
+      "explorer": "https://celo.blockscout.com",
+      "erc8004Identity": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+      "erc8004Reputation": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
+      "selfAgentRegistry": "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944",
+      "tokens": { "USDC": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C", "USDT": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e" },
+      "agentEscrow": { "core": null, "hook": null, "evaluator": null, "safe": null }
+    },
+    "celoSepolia": {
+      "chainId": 11142220,
+      "rpc": "https://forno.celo-sepolia.celo-testnet.org",
+      "explorer": "https://celo-sepolia.blockscout.com",
+      "erc8004Identity": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+      "erc8004Reputation": "0x8004B663056A597Dffe9eCcC1965A193B7388713",
+      "selfAgentRegistry": "0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379",
+      "tokens": {},
+      "agentEscrow": { "core": null, "hook": null, "evaluator": null, "safe": null }
+    }
+  }
+}
