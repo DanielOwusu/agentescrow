@@ -111,10 +111,22 @@ async function main() {
   ).toString("base64")}`);
   console.log(`  agentId ${agentId}`);
 
-  if (LOCAL) {
-    step("mint test token to buyer (testnet mock token)");
+  if (dep.chainId !== 42220) {
+    step("mint test token to buyer (testnet mock token, public mint)");
     const mh = await relayer.walletClient!.writeContract({ address: token, abi: mockAbi, functionName: "mint", args: [addr(buyer), 100_000_000n], chain, account: relayer.walletClient!.account! });
     await publicClient.waitForTransactionReceipt({ hash: mh });
+  }
+
+  // Live testnet cannot warp time: start the expiry job first (core minimum is now + 5 min).
+  let j3live: bigint | undefined;
+  let j3exp = 0n;
+  if (!LOCAL) {
+    step("job 3 (live): create + fund an expiring job now; it is checked at the end");
+    j3exp = (await now()) + 330n;
+    const j3 = await buyer.createJob({ provider: addr(provider), providerAgentId: agentId, expiresAt: j3exp, description: "never delivered", mode: "open" });
+    await provider.setBudget(j3.jobId, token, 900_000n);
+    await buyer.fund(j3.jobId);
+    j3live = j3.jobId;
   }
 
   // ── Job 1: success through a signed verdict relayed by a third party ──
@@ -160,6 +172,16 @@ async function main() {
     await relayer.recordExpiry(j3.jobId);
     check("job 3 expired", (await buyer.getJob(j3.jobId)).status === JobStatus.Expired);
     const r3 = await buyer.verifyReceipt(j3.jobId);
+    for (const c of r3.checks) check(`job 3: ${c.name}`, c.pass, c.detail);
+  }
+
+  if (j3live !== undefined) {
+    step("job 3 (live): wait for expiry, then claimRefund + recordExpiry");
+    while ((await now()) <= j3exp) await new Promise((r) => setTimeout(r, 10_000));
+    await relayer.claimRefund(j3live);
+    await relayer.recordExpiry(j3live);
+    check("job 3 expired", (await buyer.getJob(j3live)).status === JobStatus.Expired);
+    const r3 = await buyer.verifyReceipt(j3live);
     for (const c of r3.checks) check(`job 3: ${c.name}`, c.pass, c.detail);
   }
 
