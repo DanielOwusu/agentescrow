@@ -1,0 +1,17 @@
+{
+  "name": "@agentescrow/indexer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Indexes AgentEscrow hook/core/evaluator events into SQLite and serves deterministic receipts and verified reputation.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "tsx src/server.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@agentescrow/sdk": "workspace:*",
+    "viem": "2.58.13"
+  }
+}

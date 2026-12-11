@@ -18,4 +18,25 @@ forge script script/DeployAgentEscrow.s.sol --rpc-url "http://127.0.0.1:$PORT" \
 mv deployments/11142220.json /tmp/agentescrow-local/deployment.json
 rm -rf broadcast/DeployAgentEscrow.s.sol/11142220
 cd "$ROOT"
-npx tsx scripts/e2e.ts --deployment /tmp/agentescrow-local/deployment.json --rpc "http://127.0.0.1:$PORT" --local
+DEP=/tmp/agentescrow-local/deployment.json
+RPC="http://127.0.0.1:$PORT"
+npx tsx scripts/e2e.ts --deployment "$DEP" --rpc "$RPC" --local
+
+echo; echo "== CLI: agentescrow verify 1 (independent check, fresh process) =="
+npx tsx packages/cli/src/index.ts verify 1 --deployment "$DEP" --rpc "$RPC"
+
+echo; echo "== Indexer: sync + HTTP receipts =="
+rm -f /tmp/agentescrow-local/idx.sqlite
+AGENTESCROW_DEPLOYMENT="$DEP" RPC_URL="$RPC" DB_PATH=/tmp/agentescrow-local/idx.sqlite PORT=8799 SYNC_MS=2000 \
+  npx tsx packages/indexer/src/server.ts > /tmp/agentescrow-local/indexer.log 2>&1 &
+IDX_PID=$!
+trap 'kill $ANVIL_PID $IDX_PID 2>/dev/null || true' EXIT
+CORE=$(node -e "console.log(require('$DEP').core)")
+for _ in $(seq 1 60); do
+  N=$(curl -s localhost:8799/health | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).outcomes)}catch{console.log(0)}})" || true)
+  [ "${N:-0}" -ge 3 ] && break; sleep 1
+done
+curl -s localhost:8799/health; echo
+curl -sf "localhost:8799/receipts/$CORE/1.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('receipt job',r.jobId,r.terminalStatusName,'scored',r.scored,'hash',r.feedbackHash)})"
+curl -s "localhost:8799/agents/$(curl -s localhost:8799/jobs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s)[0].agentId))")/reputation?mode=open" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('reputation jobs',r.jobs,'successRate',r.successRate,'confidence',r.confidence)})"
+echo "LOCAL STACK OK"

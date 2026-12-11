@@ -1,0 +1,22 @@
+{
+  "name": "@agentescrow/cli",
+  "version": "0.1.0",
+  "description": "agentescrow verify <jobId>: recompute an AgentEscrow receipt from Celo chain data and check it against the hook and the ERC-8004 registry.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "agentescrow": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "verify": "tsx src/index.ts verify"
+  },
+  "dependencies": {
+    "@agentescrow/sdk": "workspace:*",
+    "viem": "2.58.13"
+  }
+}
