@@ -27,15 +27,21 @@ jobs:
 
   slither:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: crytic/slither-action@v0.4.0
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-python@v5
         with:
-          target: contracts
-          slither-args: --filter-paths "vendor|test|script" --exclude-dependencies
-          fail-on: medium
+          python-version: "3.12"
+      - run: pip install slither-analyzer==0.11.6
+      - run: forge build
+      - name: Slither (fail on medium or higher)
+        run: slither . --filter-paths "vendor|test|script" --exclude-dependencies --fail-medium
 
   typescript:
     runs-on: ubuntu-latest
