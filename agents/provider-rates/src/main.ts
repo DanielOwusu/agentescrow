@@ -7,6 +7,7 @@
  *   PUBLIC_URL              base URL buyers can reach  PORT          default 8787
  *   PRICE                   per job, token base units (default 150000 = 0.15 USDC; jobs below the hook's
  *                          minFeedbackBudget settle but earn no reputation)
+ *   PRICE_PER_EXTRA_RATE    added per rate after the first (default 50000 = 0.05 USDC)
  *   PRICE_TOKEN             default: first token in the deployment
  *   QUOTE_X402=1            charge for /quote via x402 (QUOTE_PRICE default 1000 = $0.001; X402_API_KEY for /settle)
  *   DATA_DIR                deliverable storage (default ./data)
@@ -42,6 +43,7 @@ const provider = new RatesProvider({
   agentId,
   reader: chainRateReader(mainnetDataClient()),
   price: BigInt(process.env.PRICE ?? 150_000),
+  pricePerExtraRate: BigInt(process.env.PRICE_PER_EXTRA_RATE ?? 50_000),
   token,
   dataDir: process.env.DATA_DIR ?? "./data",
 });

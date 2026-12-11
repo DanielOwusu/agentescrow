@@ -15,6 +15,14 @@ const reader = { blockNumber: async () => 1n, read: async () => ({ numerator: 1n
 describe("provider-rates", () => {
   const p = new RatesProvider({ ae: fakeAe, agentId: 9n, reader, price: 150_000n, token: CORE, log: () => {} });
 
+  it("prices per rate when pricePerExtraRate is set", () => {
+    const tiered = new RatesProvider({ ae: fakeAe, agentId: 9n, reader, price: 150_000n, pricePerExtraRate: 50_000n, token: CORE, log: () => {} });
+    expect(tiered.priceFor(["EURm"])).toBe(150_000n);
+    expect(tiered.priceFor(["EURm", "BRLm", "USDm"])).toBe(250_000n);
+    const q = tiered.quote("rates:EURm,BRLm");
+    expect(q.ok && q.price.amount).toBe("200000");
+  });
+
   it("quotes supported requests and refuses others", () => {
     const q = p.quote("rates:EURm");
     expect(q.ok && q.price.amount).toBe("150000");

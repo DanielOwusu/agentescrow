@@ -1,7 +1,8 @@
 // Generates throwaway TESTNET keys into .env (gitignored). Prints ONLY public addresses. Never use for mainnet.
 import { existsSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-const roles = ["DEPLOYER", "BUYER", "PROVIDER", "VALIDATOR"];
+// FAULTY_PROVIDER, OFFLINE_PROVIDER and RELAYER are used by scripts/evidence-jobs.ts.
+const roles = ["DEPLOYER", "BUYER", "PROVIDER", "VALIDATOR", "FAULTY_PROVIDER", "OFFLINE_PROVIDER", "RELAYER"];
 const path = new URL("../.env", import.meta.url);
 let env = existsSync(path) ? readFileSync(path, "utf8") : "";
 for (const r of roles) {

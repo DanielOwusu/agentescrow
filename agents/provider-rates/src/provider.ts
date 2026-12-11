@@ -24,8 +24,10 @@ export interface ProviderOptions {
   ae: AgentEscrow;
   agentId: bigint;
   reader: RateReader;
-  /** Price per job in token base units. */
+  /** Price per job in token base units (covers the first rate). */
   price: bigint;
+  /** Added for each rate after the first (default 0). */
+  pricePerExtraRate?: bigint;
   token: Address;
   /** Where deliverables are kept so they survive restarts. Memory only if unset. */
   dataDir?: string;
@@ -75,6 +77,11 @@ export class RatesProvider {
     if (this.o.dataDir) writeFileSync(join(this.o.dataDir, `${k.replace("/", "_")}.json`), body);
   }
 
+  /** What a request costs: base price plus pricePerExtraRate for every rate after the first. */
+  priceFor(symbols: readonly string[]): bigint {
+    return this.o.price + (this.o.pricePerExtraRate ?? 0n) * BigInt(Math.max(0, symbols.length - 1));
+  }
+
   quote(request: string) {
     const symbols = parseRatesRequest(request);
     const d = this.o.ae.deployment;
@@ -84,7 +91,7 @@ export class RatesProvider {
       agentId: this.o.agentId.toString(),
       provider: this.address,
       request: `rates:${symbols.join(",")}`,
-      price: { token: this.o.token, amount: this.o.price.toString() },
+      price: { token: this.o.token, amount: this.priceFor(symbols).toString() },
       escrow: { chainId: d.chainId, core: d.core, hooks: { strict: d.strictHook, open: d.openHook }, evaluator: d.evaluator },
       howToHire:
         "createJob on the core with this provider, providerAgentId, the AgentEscrow hook and description = request. " +
@@ -138,8 +145,9 @@ export class RatesProvider {
         this.done.add(jobId);
         return { jobId, action: "skip", detail: `unsupported request "${job.description.slice(0, 60)}"` };
       }
-      const tx = await ae.setBudget(jobId, this.o.token, this.o.price);
-      return { jobId, action: "budget", detail: `${this.o.price} of ${this.o.token}`, tx };
+      const price = this.priceFor(symbols);
+      const tx = await ae.setBudget(jobId, this.o.token, price);
+      return { jobId, action: "budget", detail: `${price} of ${this.o.token}`, tx };
     }
     if (job.status === JobStatus.Funded && symbols) {
       let { snapshot } = await buildSnapshot(this.o.reader, { chainId: ae.deployment.chainId, core: ae.deployment.core, jobId }, symbols);
