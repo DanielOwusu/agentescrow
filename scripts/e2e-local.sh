@@ -39,4 +39,11 @@ done
 curl -s localhost:8799/health; echo
 curl -sf "localhost:8799/receipts/$CORE/1.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('receipt job',r.jobId,r.terminalStatusName,'scored',r.scored,'hash',r.feedbackHash)})"
 curl -s "localhost:8799/agents/$(curl -s localhost:8799/jobs | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s)[0].agentId))")/reputation?mode=open" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const r=JSON.parse(s);console.log('reputation jobs',r.jobs,'successRate',r.successRate,'confidence',r.confidence)})"
+echo; echo "== MCP bridge over Streamable HTTP (stock MCP client) =="
+AGENTESCROW_DEPLOYMENT="$DEP" RPC_URL="$RPC" PORT=8798 npx tsx packages/bridge/src/http.ts > /tmp/agentescrow-local/bridge.log 2>&1 &
+BR_PID=$!
+trap 'kill $ANVIL_PID $IDX_PID $BR_PID 2>/dev/null || true' EXIT
+for _ in $(seq 1 30); do curl -sf localhost:8798/health >/dev/null 2>&1 && break; sleep 1; done
+curl -s localhost:8798/.well-known/agent-card.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const c=JSON.parse(s);console.log('A2A card:',c.name,'skills',c.skills.map(x=>x.id).join(','))})"
+npx tsx scripts/mcp-smoke.ts http://localhost:8798/mcp 1
 echo "LOCAL STACK OK"

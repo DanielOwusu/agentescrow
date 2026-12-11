@@ -1,0 +1,21 @@
+{
+  "name": "@agentescrow/bridge",
+  "version": "0.1.0",
+  "description": "MCP server (stdio + Streamable HTTP) and A2A agent card for AgentEscrow: let any agent discover, hire, pay and rate providers through ERC-8183 escrow on Celo.",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "agentescrow-mcp": "./dist/stdio.js" },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "stdio": "tsx src/stdio.ts",
+    "http": "tsx src/http.ts"
+  },
+  "dependencies": {
+    "@agentescrow/sdk": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "viem": "2.58.13",
+    "zod": "3.25.76"
+  }
+}
