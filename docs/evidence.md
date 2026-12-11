@@ -22,6 +22,11 @@ Every claim the code or the application depends on, with where it was checked. O
 | E14 | Identity `getAgentWallet(agentId)` reads metadata "agentWallet"; the wallet is cleared on NFT transfer | `IdentityRegistryUpgradeable.sol` @ b9e466c | 2026-12-11 |
 | E15 | Self Agent ID registry is listed as mainnet `0xaC3DF9ABf80d0F5c020C06B04Cced27763355944`, Sepolia `0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379` | selfxyz/self-agent-id README @ `602d2da` | 2026-12-11 (onchain check pending) |
 
+| E16 | Hook-written feedback is accepted by the **real** Celo mainnet ERC-8004 Reputation Registry (contract `msg.sender` is OK); `complete()` incl. hook + feedback write ≈ 347k gas | `forge test --match-path test/fork/* --fork-url https://forno.celo.org` | 2026-12-11 |
+| E17 | Self registry `maxAgentsPerHuman()` = 10 on mainnet, 0 (unlimited) on Sepolia | onchain read | 2026-12-11 |
+| E18 | anvil's well-known test accounts carry EIP-7702 delegation code on Celo Sepolia (`0xef0100…`), and ERC-8004 `register` (ERC-721 safeMint) reverts for them. Smart accounts without `onERC721Received` cannot register agents | `cast code`, local e2e | 2026-12-11 |
+| E19 | Full e2e (register agent → create → budget → fund → submit → signed verdict relayed → settle → feedback → verify; reject; expiry; STRICT guard) passes on an anvil fork of Celo Sepolia with the real registries in 57s | `scripts/e2e-local.sh` | 2026-12-11 |
+
 ## Mainnet transactions
 (none yet)
 

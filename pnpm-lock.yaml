@@ -17,6 +17,9 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+      viem:
+        specifier: 2.58.13
+        version: 2.58.13(typescript@5.9.3)
       vitest:
         specifier: 3.2.7
         version: 3.2.7(@types/node@22.20.8)(tsx@4.23.15)

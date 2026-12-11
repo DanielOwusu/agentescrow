@@ -4,7 +4,9 @@
   "type": "module",
   "license": "MIT",
   "packageManager": "pnpm@10.28.2",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
@@ -15,6 +17,7 @@
     "@types/node": "22.20.8",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
+    "viem": "2.58.13",
     "vitest": "3.2.7"
   }
 }
