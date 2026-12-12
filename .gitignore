@@ -25,3 +25,5 @@ docs/evidence-runs/*-local-*.json
 apps/explorer/data/
 # published explorer snapshot (generated, small)
 !apps/explorer/dist/
+# Outreach and upstream drafts (Daniel sends; names targets)
+docs/outreach/
