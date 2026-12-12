@@ -14,11 +14,13 @@ What is new here: an **unmodified reference ERC-8183 core**, plus the new contra
 
 | | Celo mainnet (42220) | Celo Sepolia (11142220) |
 |---|---|---|
-| ERC-8183 core (UUPS proxy, pinned `142e669c`) | _not deployed yet_ | _pending testnet funds_ |
-| `CeloTrustHook` STRICT | _not deployed yet_ | _pending_ |
-| `CeloTrustHook` OPEN | _not deployed yet_ | _pending_ |
-| `SignedVerdictEvaluator` | _not deployed yet_ | _pending_ |
-| Admin | Safe multisig (2 signers), to be created | test admin |
+| ERC-8183 core (UUPS proxy, pinned `142e669c`) | _not deployed yet_ | [`0xDDca8B78…F371`](https://celo-sepolia.blockscout.com/address/0xDDca8B78a4D58ACD713dc7fd104Df12dcaF0F371) |
+| `CeloTrustHook` STRICT | _not deployed yet_ | [`0x74A63E8B…0FD8`](https://celo-sepolia.blockscout.com/address/0x74A63E8Ba500c5e7a51424ec2264665Ca1ed0FD8) |
+| `CeloTrustHook` OPEN | _not deployed yet_ | [`0x078ae1AE…29bb`](https://celo-sepolia.blockscout.com/address/0x078ae1AE7c5f8819014D008fd50B60dcec9A29bb) |
+| `SignedVerdictEvaluator` | _not deployed yet_ | [`0xb852cE52…DcE8`](https://celo-sepolia.blockscout.com/address/0xb852cE5269e6fCFd824C617669E15b5E4199DcE8) |
+| Admin | Safe multisig (2 signers), to be created | test admin (an EOA; testnet only) |
+
+Sepolia uses a mintable test token in place of USDC. Source verification on Blockscout comes with the mainnet deploy.
 
 External contracts we use (verified onchain, see [docs/evidence.md](docs/evidence.md)):
 - ERC-8004 Identity `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` and Reputation `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`
@@ -29,8 +31,20 @@ External contracts we use (verified onchain, see [docs/evidence.md](docs/evidenc
 
 Mainnet jobs will be listed here (settled, rejected, expired, plus the hook's feedback transactions) with Blockscout links. Each one can be checked with `npx agentescrow verify <jobId>`.
 
+**Celo Sepolia (live testnet, 2026-12-12).** The same scripts that will run on mainnet. Each job passes `npx agentescrow verify <jobId> --deployment contracts/deployments/11142220.json`:
+
+| Ref | Job | Outcome | Transactions |
+|---|---|---|---|
+| J1 | 12 | completed, 0.15; the verdict was relayed by a third-party wallet | [completed + feedback](https://celo-sepolia.blockscout.com/tx/0xb3b434250f1aeb4d5e9d21bb8d726ea520b305c87768a7ebf7c22a2918d52702) |
+| J2 | 13 | completed, 3 rates, 0.25 | [completed + feedback](https://celo-sepolia.blockscout.com/tx/0xecc9c930715c32e69bb533f3142ce5d26c007372ac7f38e502ec6249591f392e) |
+| J3 | 14 | rejected (**staged**: rate skewed 5%), buyer refunded | [rejected](https://celo-sepolia.blockscout.com/tx/0xc24012e44b9581d18320e33f89eb7135bdf6d78fa29db18b4fc1979e61a96ca8) |
+| J4 | 11 | expired (**staged**: provider offline), refunded, failure recorded | [recordExpiry](https://celo-sepolia.blockscout.com/tx/0xe8500e2767c4368da627aacb8c59ea496deb507bbdcbc46afdc2da63f9377104) |
+| S1 | 15 | STRICT `fund` without Self proofs, mined as reverted | [reverted fund](https://celo-sepolia.blockscout.com/tx/0xd8fa53f24fdd4fd3dde533b2091e5984d42326d8a59446d0f684ef97afd5bbe5) |
+
+Full transaction list: [docs/evidence-runs/11142220-2026-12-12T113000.json](docs/evidence-runs/11142220-2026-12-12T113000.json).
+
 What exists today, reproducible from a clean checkout:
-- `forge test`: 57 unit, fuzz and invariant tests, including named exploit tests (see below).
+- `forge test`: 60 unit, fuzz and invariant tests, including named exploit tests (see below).
 - `forge test --match-path "test/fork/*" --fork-url https://forno.celo.org`: against the **real** Celo mainnet ERC-8004 registry, the hook's feedback write is accepted, real USDC settles, and the operator-dodge guard holds.
 - `./scripts/e2e-local.sh`: full flow on a fork of Celo Sepolia with the real registries. It covers register agent → create → budget → fund → submit → validator-signed verdict relayed by a third party → settle → escrow-backed feedback → independent verify, plus a rejection, an expiry, a STRICT-mode guard, the CLI, the indexer, and a stock MCP client over HTTP. It ends with the [reference agents](agents/README.md): a buyer hires an honest rates provider (approved, scored) and a faulty one (the validator catches a 5% skew, so the job is rejected and refunded), plus an x402 `402` check against Celo's Sepolia facilitator.
 

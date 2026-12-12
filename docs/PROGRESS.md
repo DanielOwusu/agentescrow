@@ -32,7 +32,7 @@
 ### Gates
 - G0: upstream tests pass ✅. R1/R3/R4/R6 notes ✅. Prezenti asked ✅ (already done by Daniel).
 - G1: all tests green ✅. Fork test shows a real feedback write from the hook ✅. Threat model drafted ✅.
-- G2: e2e passes on a **Sepolia fork** ✅. On **live Sepolia** it is ⏳ blocked on testnet CELO (faucet is a human task).
+- G2: e2e passes on a **Sepolia fork** ✅ and on **live Celo Sepolia** ✅ (2026-12-12, E32–E33), including all evidence jobs.
 
 ### Blockers (human)
 - Testnet CELO from faucet.celo.org for 7 Sepolia addresses (`node scripts/gen-testnet-keys.mjs` prints them).
@@ -42,7 +42,15 @@
 - x402 API key from the x402.celo.org dashboard (only needed for the provider to *settle* paid quotes).
 
 ### Next
-- Live Sepolia run as soon as the 7 testnet addresses are funded.
 - `docs/architecture.md`; research R2, R5, R10–R13.
 - Publish the explorer (GitHub Pages?) once Daniel approves.
 - After G3: record the demo, post upstream, start integrator outreach with real mainnet links.
+
+## 2026-12-12 (Day 2)
+
+### Done
+- Live Celo Sepolia: deployed (E32), `PREFLIGHT OK`, e2e passed, evidence jobs J1–J4 + S1 passed, `agentescrow verify` PASS for each (E33). README shows the addresses and the job table.
+- Found and fixed RPC-lag failures that a single-node fork can't show (E34, D-014). `fund` now takes the agreed price, closing an SDK gap in the core's price protection.
+
+### Next (needs Daniel)
+- Mainnet: create the Safe (2 signers), create the mainnet agent wallets in his own terminal, and fund them. Get an `ETHERSCAN_API_KEY`. Find https hosting for the two providers. Then follow docs/runbook-mainnet.md.

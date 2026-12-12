@@ -59,3 +59,9 @@ Format: context, options, choice, reason.
 ## D-013: Reference-agent prices sit above `minFeedbackBudget` (2026-12-11)
 - Context: the first demo priced jobs at 0.05 USDC, below the deployed `minFeedbackBudget` of 0.10. The jobs settled but correctly earned no reputation.
 - Choice: provider default price 0.15 USDC and buyer default cap 0.20 USDC. The provider warns at startup if its price is below the hook's `minFeedbackBudget`.
+
+## D-014: Tolerate RPC lag in the SDK; `fund` takes the agreed price (2026-12-12)
+- Context: on live Sepolia, Forno answered from a node that was a block behind (E34). Two failures: a simulation reverted on a job that existed, and a buyer funded with a zero budget it had just read.
+- Options: (a) require a sticky single-node RPC; (b) retry blindly; (c) wait for the RPC to reach the mined block, retry only *simulated reverts* a bounded number of times, and make `fund` use the price the buyer agreed to.
+- Choice: (c). After each mined tx the SDK waits until `getBlockNumber` reaches that block. A simulated revert is retried 3 times, 1.5 s apart (`simulateRetries`, `retryDelayMs`); a real revert repeats and is thrown. `fund(jobId, { token, budget })` passes the agreed values to the core's `expectedToken`/`expectedBudget`, so a provider that changes the price between the buyer's check and the fund makes the fund revert. Without `expected`, `fund` waits briefly for a non-zero budget.
+- Reason: this keeps public RPCs usable for any integrator, and it fixes a real gap: before this, the SDK re-read the budget at fund time, which bypassed the core's price protection.

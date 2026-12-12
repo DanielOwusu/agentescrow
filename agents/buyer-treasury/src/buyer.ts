@@ -103,7 +103,7 @@ export async function hire(o: HireOptions): Promise<HireResult> {
   if (job.budget > quoted || job.paymentToken.toLowerCase() !== q.price.token.toLowerCase()) {
     throw new Error(`job ${jobId}: provider set ${job.budget} of ${job.paymentToken}, quote was ${quoted} of ${q.price.token}; not funding`);
   }
-  await ae.fund(jobId);
+  await ae.fund(jobId, { token: job.paymentToken, budget: job.budget });
   log(`funded job ${jobId} with ${job.budget}`);
 
   // 5. wait for the verdict, then verify the receipt ourselves

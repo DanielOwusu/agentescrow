@@ -254,7 +254,7 @@ export function createBridgeServer(o: BridgeOptions): McpServer {
       if (!allow.includes(j.paymentToken.toLowerCase())) return fail("Job token is not on this bridge's allowlist.");
       if (sending()) {
         if (o.spendCap !== undefined && spend.spent + j.budget > o.spendCap) return fail(`Spend cap ${o.spendCap} would be exceeded.`);
-        const hash = await o.signer!.fund(jobId);
+        const hash = await o.signer!.fund(jobId, { token: j.paymentToken, budget: j.budget });
         spend.spent += j.budget;
         return text({ sent: true, hash, spent: spend.spent });
       }

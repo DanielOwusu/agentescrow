@@ -1,4 +1,6 @@
 import {
+  BaseError,
+  ContractFunctionRevertedError,
   decodeEventLog,
   keccak256,
   parseEventLogs,
@@ -44,6 +46,13 @@ export interface AgentEscrowOptions {
   feeCurrency?: Address;
   /** Optional calldata suffix (attribution tag) appended to every write. */
   dataSuffix?: Hex;
+  /**
+   * Load-balanced RPCs (e.g. Forno) can answer from a node that has not yet seen the previous block, so a
+   * pre-flight simulation can revert on state that already exists. A simulated revert is retried this many
+   * times, `retryDelayMs` apart. A real revert repeats and is thrown. Default 3.
+   */
+  simulateRetries?: number;
+  retryDelayMs?: number;
 }
 
 export interface CreateJobInput {
@@ -108,6 +117,8 @@ export class AgentEscrow {
   private readonly logChunk: bigint;
   private readonly feeCurrency?: Address;
   private readonly dataSuffix?: Hex;
+  private readonly simulateRetries: number;
+  private readonly retryDelayMs: number;
 
   constructor(o: AgentEscrowOptions) {
     this.publicClient = o.publicClient;
@@ -116,6 +127,8 @@ export class AgentEscrow {
     this.logChunk = o.logChunk ?? 20_000n;
     this.feeCurrency = o.feeCurrency;
     this.dataSuffix = o.dataSuffix;
+    this.simulateRetries = o.simulateRetries ?? 3;
+    this.retryDelayMs = o.retryDelayMs ?? 1500;
   }
 
   hookFor(mode: HookMode = "strict"): Address {
@@ -136,21 +149,41 @@ export class AgentEscrow {
 
   private async write(address: Address, abi: Abi, functionName: string, args: readonly unknown[]): Promise<Hex> {
     const account = this.account();
-    const { request } = await this.publicClient.simulateContract({
-      address,
-      abi,
-      functionName,
-      args,
-      account,
-      ...(this.dataSuffix ? { dataSuffix: this.dataSuffix } : {}),
-    } as never);
+    const simulate = () =>
+      this.publicClient.simulateContract({
+        address,
+        abi,
+        functionName,
+        args,
+        account,
+        ...(this.dataSuffix ? { dataSuffix: this.dataSuffix } : {}),
+      } as never);
+    let request: unknown;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        ({ request } = await simulate());
+        break;
+      } catch (e) {
+        if (attempt >= this.simulateRetries || !(e instanceof BaseError) || !e.walk((x) => x instanceof ContractFunctionRevertedError)) throw e;
+        await new Promise((r) => setTimeout(r, this.retryDelayMs));
+      }
+    }
     const hash = await this.walletClient!.writeContract({
       ...(request as object),
       ...(this.feeCurrency ? { feeCurrency: this.feeCurrency } : {}),
     } as never);
     const rcpt = await this.publicClient.waitForTransactionReceipt({ hash });
     if (rcpt.status !== "success") throw new Error(`tx reverted: ${hash}`);
+    await this.waitForBlock(rcpt.blockNumber);
     return hash;
+  }
+
+  /** Waits (briefly) until the read RPC has caught up to `block`, so reads after a write see it. */
+  private async waitForBlock(block: bigint): Promise<void> {
+    for (let i = 0; i < 20; i++) {
+      if ((await this.publicClient.getBlockNumber({ cacheTime: 0 })) >= block) return;
+      await new Promise((r) => setTimeout(r, 500));
+    }
   }
 
   async createJob(i: CreateJobInput): Promise<{ jobId: bigint; hash: Hex }> {
@@ -173,22 +206,35 @@ export class AgentEscrow {
     return this.write(this.deployment.core, erc8183Abi as Abi, "setBudget", [jobId, token, amount, "0x"]);
   }
 
-  /** Client funds escrow. Approves the core for exactly the budget if needed. */
-  async fund(jobId: bigint): Promise<Hex> {
-    const job = await this.getJob(jobId);
-    const owner = this.account().address;
-    if (job.budget > 0n) {
-      const allowance = await this.publicClient.readContract({
-        address: job.paymentToken,
-        abi: erc20Abi,
-        functionName: "allowance",
-        args: [owner, this.deployment.core],
-      });
-      if (allowance < job.budget) {
-        await this.write(job.paymentToken, erc20Abi as Abi, "approve", [this.deployment.core, job.budget]);
-      }
+  /**
+   * Client funds escrow. Approves the core for exactly the budget if needed.
+   *
+   * Pass `expected` (the token and budget you agreed to). The core reverts if the job's budget differs, which stops a
+   * provider from changing the price between your check and your fund. Without it, the current onchain values are
+   * used. Either way this waits briefly for a lagging RPC to show the provider's budget.
+   */
+  async fund(jobId: bigint, expected?: { token: Address; budget: bigint }): Promise<Hex> {
+    const matches = (j: Job) =>
+      j.budget > 0n && (!expected || (j.budget === expected.budget && j.paymentToken.toLowerCase() === expected.token.toLowerCase()));
+    let job = await this.getJob(jobId);
+    for (let i = 0; i < 10 && !matches(job); i++) {
+      await new Promise((r) => setTimeout(r, this.retryDelayMs));
+      job = await this.getJob(jobId);
     }
-    return this.write(this.deployment.core, erc8183Abi as Abi, "fund", [jobId, job.paymentToken, job.budget, "0x"]);
+    const token = expected?.token ?? job.paymentToken;
+    const budget = expected?.budget ?? job.budget;
+    if (budget === 0n) throw new Error(`job ${jobId} has no budget yet: the provider must call setBudget first`);
+    const owner = this.account().address;
+    const allowance = await this.publicClient.readContract({
+      address: token,
+      abi: erc20Abi,
+      functionName: "allowance",
+      args: [owner, this.deployment.core],
+    });
+    if (allowance < budget) {
+      await this.write(token, erc20Abi as Abi, "approve", [this.deployment.core, budget]);
+    }
+    return this.write(this.deployment.core, erc8183Abi as Abi, "fund", [jobId, token, budget, "0x"]);
   }
 
   submit(jobId: bigint, deliverable: Hex): Promise<Hex> {

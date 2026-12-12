@@ -1,0 +1,116 @@
+{
+  "chainId": 11142220,
+  "local": false,
+  "deployment": {
+    "chainId": 11142220,
+    "core": "0xDDca8B78a4D58ACD713dc7fd104Df12dcaF0F371",
+    "evaluator": "0xb852cE5269e6fCFd824C617669E15b5E4199DcE8",
+    "strictHook": "0x74A63E8Ba500c5e7a51424ec2264665Ca1ed0FD8",
+    "openHook": "0x078ae1AE7c5f8819014D008fd50B60dcec9A29bb",
+    "identityRegistry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+    "reputationRegistry": "0x8004B663056A597Dffe9eCcC1965A193B7388713",
+    "selfRegistry": "0x043DaCac8b0771DD5b444bCC88f2f8BBDBEdd379",
+    "tokens": {
+      "tUSDC": "0xA75e65be871A7001145Cc85E7f4E2b31e6Cd5342"
+    },
+    "deployedAtBlock": "43752054"
+  },
+  "rows": [
+    {
+      "id": "REG-agentescrow-provider-rates",
+      "outcome": "registered",
+      "staged": false,
+      "txs": {
+        "register": "0xa286ecfe89b86bfbb64aabd9a0d51355a429ccb97355abfc95b4ac1a0534231c"
+      },
+      "note": "ERC-8004 agent 1502"
+    },
+    {
+      "id": "REG-agentescrow-staged-faulty-provider",
+      "outcome": "registered",
+      "staged": false,
+      "txs": {
+        "register": "0x1516e739f0bef4e52555fac589b9bd3c5054e31f0808d2c078349d3a0f6c0c19"
+      },
+      "note": "ERC-8004 agent 1503"
+    },
+    {
+      "id": "REG-agentescrow-staged-offline-provider",
+      "outcome": "registered",
+      "staged": false,
+      "txs": {
+        "register": "0x7756839ccffd68642d7674323cfbb9bd95d249e76d6ddb74e28c9b5a0f986fc1"
+      },
+      "note": "ERC-8004 agent 1504"
+    },
+    {
+      "id": "J1",
+      "jobId": "12",
+      "outcome": "completed",
+      "staged": false,
+      "budget": "150000",
+      "txs": {
+        "created": "0x20a43241aff1705a9bb1e7045376d42305748f2e9c2f465efd00de9f16e2fde7",
+        "funded": "0x8b0698a7ee29ed82211909a411f090dca187d811b2ce9eab34f55c5bd63c19a0",
+        "submitted": "0x2083a5b25a8ed7dbd603c8519850f7761d2ca76e592b5322090cffeb3b782539",
+        "completed": "0xb3b434250f1aeb4d5e9d21bb8d726ea520b305c87768a7ebf7c22a2918d52702",
+        "relay": "0xb3b434250f1aeb4d5e9d21bb8d726ea520b305c87768a7ebf7c22a2918d52702"
+      },
+      "note": "1 rate; validator-signed verdict relayed by a third party"
+    },
+    {
+      "id": "J2",
+      "jobId": "13",
+      "outcome": "completed",
+      "staged": false,
+      "budget": "250000",
+      "txs": {
+        "created": "0x5eb78f6e3243f10ad0df73065627b1915c787de38f0aa3bf59f40e3c6dd483f3",
+        "funded": "0x7527b2b2c8a3a0abdfdb56edb18a318ae43b8edf4fc27bbd4de4ee61afea0c1e",
+        "submitted": "0x2d26d5c5f2e8fa027bfcf0d2686bb2bb60f36afe5622e9da0ebac5fc96184533",
+        "completed": "0xecc9c930715c32e69bb533f3142ce5d26c007372ac7f38e502ec6249591f392e"
+      },
+      "note": "3 rates, priced per rate"
+    },
+    {
+      "id": "J3",
+      "jobId": "14",
+      "outcome": "rejected",
+      "staged": true,
+      "budget": "120000",
+      "txs": {
+        "created": "0xdb40ffd346e3b0240921ca0ff6c4e7dc6898026c9d26f14e8cf1c226478c49c9",
+        "funded": "0x4039b1ed880ac9db81d336bb687fd2d63debabd9e5e4f922fa78f8f6a9a81ea4",
+        "submitted": "0x97c5e940ab6553a093696e7f3ebf59ebc87196ccbb8f00378135352c751f52da",
+        "rejected": "0xc24012e44b9581d18320e33f89eb7135bdf6d78fa29db18b4fc1979e61a96ca8"
+      },
+      "note": "STAGED: provider skewed a rate by 5%; validator rejected (mismatch); buyer refunded"
+    },
+    {
+      "id": "J4",
+      "jobId": "11",
+      "outcome": "expired",
+      "staged": true,
+      "budget": "130000",
+      "txs": {
+        "created": "0x78838aab4f0080f7f2d4e994f03798915575ce2f7b6a055cf774e3b79c8d105f",
+        "funded": "0xb3ab63a10b036bb786cb2f369cd9c1da7219497c9822c58a0ffe00bb1eec936d",
+        "expired": "0x944580fe53464c1527bc102600037e3e39a53abf12f697e747ef9e9b706eadeb",
+        "claimRefund": "0x944580fe53464c1527bc102600037e3e39a53abf12f697e747ef9e9b706eadeb",
+        "recordExpiry": "0xe8500e2767c4368da627aacb8c59ea496deb507bbdcbc46afdc2da63f9377104"
+      },
+      "note": "STAGED: provider priced the job and never delivered; failure feedback (value 0) written by recordExpiry"
+    },
+    {
+      "id": "S1",
+      "jobId": "15",
+      "outcome": "fund-reverted",
+      "staged": true,
+      "txs": {
+        "create": "0xc8963527bf19cb83a67a5ace28f1b3090cbaa0e4a2994131cbd1c074ae58e216",
+        "revertedFund": "0xd8fa53f24fdd4fd3dde533b2091e5984d42326d8a59446d0f684ef97afd5bbe5"
+      },
+      "note": "STRICT gate: parties without Self Agent ID proofs cannot fund"
+    }
+  ]
+}

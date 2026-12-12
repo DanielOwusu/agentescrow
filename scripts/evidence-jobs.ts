@@ -205,7 +205,7 @@ async function main() {
   const j4exp = now + 330n;
   const j4 = await buyer.ae.createJob({ provider: offline.address, providerAgentId: offlineId, expiresAt: j4exp, description: "rates:EURm", mode: "open" });
   await offline.ae.setBudget(j4.jobId, token, 130_000n);
-  await buyer.ae.fund(j4.jobId);
+  await buyer.ae.fund(j4.jobId, { token, budget: 130_000n });
 
   console.log("\n[J1] honest provider, 1 rate, verdict relayed by a third party");
   const j1 = hire({ ...base, symbols: ["EURm"], agentId: honestId });

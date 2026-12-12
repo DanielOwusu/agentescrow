@@ -27,3 +27,4 @@ apps/explorer/data/
 !apps/explorer/dist/
 # Outreach and upstream drafts (Daniel sends; names targets)
 docs/outreach/
+contracts/broadcast/**/*.recovery.lock
