@@ -39,7 +39,7 @@ const agentRows = agents
   .slice(0, 300)
   .map(
     (a) =>
-      `<tr><td><a href="${explorer}/token/${identity}/instance/${a.agentId}">${a.agentId}</a></td><td>${a.feedback}</td><td>${a.uniqueClients}</td><td>${pct(a.topClientShare)}</td><td>${a.avgValue === null ? "" : a.avgValue.toFixed(1)}</td><td>${a.escrowBacked}</td><td>${esc(a.topTag.slice(0, 24))}</td><td>${day(a.lastAt)}</td></tr>`,
+      `<tr><td><a href="${explorer}/token/${identity}/instance/${a.agentId}">${a.agentId}</a></td><td>${a.feedback}</td><td>${a.uniqueClients}</td><td>${pct(a.topClientShare)}</td><td>${esc(a.topTag.slice(0, 24))}</td><td>${a.topTagAvg === null ? "" : a.topTagAvg.toFixed(1)}</td><td>${a.escrowBacked}</td><td>${day(a.lastAt)}</td></tr>`,
   )
   .join("\n");
 const clientRows = topClients
@@ -78,7 +78,7 @@ th{cursor:pointer;color:var(--muted);font-weight:600;user-select:none}a{color:va
 
 <h2>Agents with the most feedback</h2>
 <p class="muted">Top 300 by raw count. Full list: <a href="agents.json">agents.json</a>. Click a column to sort.</p>
-<table id="agents"><thead><tr><th>Agent</th><th>Feedback</th><th>Distinct raters</th><th>Top rater share</th><th>Avg value</th><th>Escrow-backed</th><th>Top tag</th><th>Last</th></tr></thead><tbody>
+<table id="agents"><thead><tr><th>Agent</th><th>Feedback</th><th>Distinct raters</th><th>Top rater share</th><th>Top tag</th><th>Avg value (top tag)</th><th>Escrow-backed</th><th>Last</th></tr></thead><tbody>
 ${agentRows}
 </tbody></table>
 
@@ -88,7 +88,7 @@ ${clientRows}
 </tbody></table>
 
 <h2>How to read this</h2>
-<p>These are signals, not accusations. A single address rating hundreds of agents can be a legitimate service, a test harness, or a sybil. ERC-8004 alone can't tell them apart, and that is the point: raw feedback costs nothing to write. "Escrow-backed" is narrow on purpose. It counts only feedback written by AgentEscrow hooks. Other payment-backed systems may exist that this page doesn't recognise, and their feedback is counted as raw. Values are shown as <code>value / 10^valueDecimals</code>. Different tags use different scales, so averages across tags are rough.</p>
+<p>These are signals, not accusations. A single address rating hundreds of agents can be a legitimate service, a test harness, or a sybil. ERC-8004 alone can't tell them apart, and that is the point: raw feedback costs nothing to write. "Escrow-backed" is narrow on purpose. It counts only feedback written by AgentEscrow hooks. Other payment-backed systems may exist that this page doesn't recognise, and their feedback is counted as raw. Values are shown as <code>value / 10^valueDecimals</code>. Different tags use different scales, so the average shown is over the agent's most common tag only; agents.json also has the rough all-tag average.</p>
 <p class="muted">Reproduce: <code>npx tsx apps/explorer/src/collect.ts && npx tsx apps/explorer/src/site.ts</code> in <a href="https://github.com/DanielOwusu/agentescrow">github.com/DanielOwusu/agentescrow</a>. Data: <a href="summary.json">summary.json</a>.</p>
 <script>
 document.querySelectorAll("#agents th").forEach((th,i)=>th.addEventListener("click",()=>{const tb=th.closest("table").tBodies[0];const rows=[...tb.rows];const num=v=>{const n=parseFloat(v.replace(/[%,]/g,""));return isNaN(n)?v:n};const dir=th.dataset.dir==="d"?1:-1;th.dataset.dir=dir===1?"a":"d";rows.sort((a,b)=>{const x=num(a.cells[i].textContent),y=num(b.cells[i].textContent);return (x>y?1:x<y?-1:0)*dir});rows.forEach(r=>tb.appendChild(r))}));

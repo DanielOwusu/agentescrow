@@ -55,6 +55,16 @@ describe("computeStats", () => {
     expect(agents[0]!.avgValue).toBeCloseTo((95.5 + 85) / 2);
   });
 
+  it("averages the top tag on its own scale", () => {
+    const { agents } = computeStats([
+      fb({ agentId: "4", tag1: "uptime", value: "99" }),
+      fb({ agentId: "4", tag1: "uptime", value: "97" }),
+      fb({ agentId: "4", tag1: "responseTime", value: "1200000" }),
+    ]);
+    expect(agents[0]!.topTag).toBe("uptime");
+    expect(agents[0]!.topTagAvg).toBeCloseTo(98);
+  });
+
   it("empty input is well defined", () => {
     const { summary } = computeStats([]);
     expect(summary.feedback).toBe(0);

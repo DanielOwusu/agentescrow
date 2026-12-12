@@ -12,8 +12,10 @@ export interface AgentRow {
   agentId: string;
   feedback: number;
   uniqueClients: number;
-  /** Mean of value / 10^decimals over all feedback. */
+  /** Mean of value / 10^decimals over all feedback (rough: tags use different scales). */
   avgValue: number | null;
+  /** Mean of value / 10^decimals over the agent's most common tag1 only (same scale). */
+  topTagAvg: number | null;
   topClientShare: number;
   escrowBacked: number;
   firstAt: number;
@@ -82,6 +84,8 @@ export function computeStats(feedback: RawFeedback[], hooks: string[] = [], spra
         n++;
       }
     }
+    const topTag = [...tagCount.entries()].sort((a, b) => b[1] - a[1])[0]![0];
+    const topVals = list.filter((f) => (f.tag1 || "(none)") === topTag).map(normalise).filter((v): v is number => v !== null);
     const uc = clients.size;
     if (uc === 1) singleClient++;
     buckets[uc === 1 ? "1" : uc <= 4 ? "2-4" : "5+"]++;
@@ -90,11 +94,12 @@ export function computeStats(feedback: RawFeedback[], hooks: string[] = [], spra
       feedback: list.length,
       uniqueClients: uc,
       avgValue: n ? sum / n : null,
+      topTagAvg: topVals.length ? topVals.reduce((a, b) => a + b, 0) / topVals.length : null,
       topClientShare: Math.max(...clients.values()) / list.length,
       escrowBacked: list.filter((f) => hookSet.has(f.client)).length,
       firstAt: Math.min(...list.map((f) => f.time)),
       lastAt: Math.max(...list.map((f) => f.time)),
-      topTag: [...tagCount.entries()].sort((a, b) => b[1] - a[1])[0]![0],
+      topTag,
     });
   }
   agents.sort((a, b) => b.feedback - a.feedback || Number(a.agentId) - Number(b.agentId));

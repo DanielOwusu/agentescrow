@@ -26,6 +26,8 @@
 - 3 more throwaway Sepolia keys (faulty provider, offline provider, relayer) are in `.env`.
 - Raw-vs-verified explorer (`apps/explorer`, 4 tests) built from **all 30,186 mainnet ERC-8004 feedback entries**: the top-10 raters wrote 75%, 74% of rated agents have a single rater, 0 are escrow-backed. Spot-checked against the registry (E31). Written up in `docs/findings-raw-vs-verified.md` and the README.
 - Decisions D-010 to D-013, evidence E20 to E31. Celopedia installed locally (gitignored).
+- Explorer: the avg-value column is now computed per agent over its most common tag only, so scales don't mix (5 tests).
+- Phase 5 drafts: `docs/demo-script.md` (90 s, captions) is committed. The upstream ERC-8183 post and the integrator outreach template are in `docs/outreach/`, local only (gitignored); Daniel edits and sends them.
 
 ### Gates
 - G0: upstream tests pass ✅. R1/R3/R4/R6 notes ✅. Prezenti asked ✅ (already done by Daniel).
@@ -40,6 +42,7 @@
 - x402 API key from the x402.celo.org dashboard (only needed for the provider to *settle* paid quotes).
 
 ### Next
-- Live Sepolia run as soon as the 4 testnet addresses are funded.
+- Live Sepolia run as soon as the 7 testnet addresses are funded.
 - `docs/architecture.md`; research R2, R5, R10–R13.
-- Phase 5: outreach drafts, upstream post draft, demo video script. Publish the explorer (GitHub Pages?) once Daniel approves.
+- Publish the explorer (GitHub Pages?) once Daniel approves.
+- After G3: record the demo, post upstream, start integrator outreach with real mainnet links.
