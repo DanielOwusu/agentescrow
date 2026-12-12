@@ -8,9 +8,9 @@ Every step that touches Celo mainnet is signed by Daniel. Admin actions go throu
 
 | | Item | Who |
 |---|---|---|
-| ☐ | Sepolia run passed: `PREFLIGHT OK`, the e2e and `EVIDENCE JOBS OK`, each logged in `docs/evidence.md` | Daniel runs, Claude logs |
+| ☑ | Sepolia run passed: `PREFLIGHT OK`, the e2e and `EVIDENCE JOBS OK`, logged in `docs/evidence.md` E32–E33 (2026-12-12) | done |
 | ☐ | A Safe on Celo mainnet (app.safe.global, which Celo's wallet docs list) with 2 signers, threshold 2 | Daniel |
-| ☐ | Wallets: a deployer (holds no role after deploy), buyer, provider, staged-faulty provider, staged-offline provider, validator, relayer. A few cents of CELO for gas each; the buyer holds about 2 USDC | Daniel |
+| ☐ | Wallets: run `node scripts/gen-mainnet-keys.mjs` **in your own terminal**. It writes the keys to `~/.agentescrow/mainnet.env` (mode 600, outside the repo) and prints only addresses. Fund: deployer 2.5 CELO, buyer 0.8 CELO + 2 USDC, provider 0.5, faulty and offline providers 0.25 each, validator 0.15, relayer 0.2 (about 5 CELO in all). These are live Sepolia costs scaled to the ~200 gwei mainnet gas price on 2026-12-12; re-check with `cast gas-price --rpc-url https://forno.celo.org` | Daniel |
 | ☐ | `ETHERSCAN_API_KEY` for source verification (Celo docs: `forge verify-contract --chain-id 42220 …`) | Daniel |
 | ☐ | Public https origins for the provider and the staged-faulty provider (they serve deliverables), e.g. a small VPS or a tunnel to the machine running the script | Daniel |
 | ☐ | Self Agent ID registrations, only for STRICT jobs: three different passport holders (client, provider, validator) | Daniel plus volunteers |
@@ -69,7 +69,7 @@ Must end with `PREFLIGHT OK`. It checks:
 
 ```bash
 export AGENTESCROW_MAINNET_OK=1
-export AE_BUYER_PK=… AE_PROVIDER_PK=… AE_FAULTY_PROVIDER_PK=… AE_OFFLINE_PROVIDER_PK=… AE_VALIDATOR_PK=… AE_RELAYER_PK=…
+set -a; source ~/.agentescrow/mainnet.env; set +a   # AE_*_PK and DEPLOYER_PK, from gen-mainnet-keys.mjs
 export PROVIDER_URL=https://<provider-host> FAULTY_PROVIDER_URL=https://<faulty-host>   # must reach ports 8811 / 8812
 npx tsx scripts/evidence-jobs.ts --deployment contracts/deployments/42220.json --i-have-daniels-approval --strict-revert
 ```
