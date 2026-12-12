@@ -34,6 +34,15 @@ What exists today, reproducible from a clean checkout:
 - `forge test --match-path "test/fork/*" --fork-url https://forno.celo.org`: against the **real** Celo mainnet ERC-8004 registry, the hook's feedback write is accepted, real USDC settles, and the operator-dodge guard holds.
 - `./scripts/e2e-local.sh`: full flow on a fork of Celo Sepolia with the real registries. It covers register agent → create → budget → fund → submit → validator-signed verdict relayed by a third party → settle → escrow-backed feedback → independent verify, plus a rejection, an expiry, a STRICT-mode guard, the CLI, the indexer, and a stock MCP client over HTTP. It ends with the [reference agents](agents/README.md): a buyer hires an honest rates provider (approved, scored) and a faulty one (the validator catches a 5% skew, so the job is rejected and refunded), plus an x402 `402` check against Celo's Sepolia facilitator.
 
+## Why it matters: raw vs verified
+
+On Celo mainnet today, the ERC-8004 registry holds **30,186 feedback entries for 7,807 agents**:
+- **75% were written by just 10 addresses.**
+- **74% of rated agents have exactly one rater.**
+- **None are escrow-backed.**
+
+That isn't proof of abuse, since monitoring and test tools write feedback too. But a consumer can't tell any of it from paid outcomes. See the [finding](docs/findings-raw-vs-verified.md) and the static [explorer](apps/explorer/); both are reproducible from chain data.
+
 ## How it works
 
 ```
@@ -132,7 +141,7 @@ No outside integrators yet. This section will list them with their own transacti
 
 ## Repo layout
 
-`contracts/` (Foundry; `vendor/erc-8183-base-contracts` pinned, zero diff) · `packages/sdk` · `packages/bridge` (MCP + A2A) · `packages/cli` · `packages/indexer` · `agents/` (reference buyer, provider, validator) · `scripts/` (e2e, deploy, agents demo) · `docs/`
+`contracts/` (Foundry; `vendor/erc-8183-base-contracts` pinned, zero diff) · `packages/sdk` · `packages/bridge` (MCP + A2A) · `packages/cli` · `packages/indexer` · `agents/` (reference buyer, provider, validator) · `apps/explorer` (raw vs verified) · `scripts/` (e2e, deploy, agents demo) · `docs/`
 
 ## License
 

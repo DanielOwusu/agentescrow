@@ -103,6 +103,15 @@ importers:
         specifier: 2.58.13
         version: 2.58.13(typescript@5.9.3)(zod@4.6.7)
 
+  apps/explorer:
+    dependencies:
+      '@agentescrow/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      viem:
+        specifier: 2.58.13
+        version: 2.58.13(typescript@5.9.3)(zod@4.6.7)
+
   packages/bridge:
     dependencies:
       '@agentescrow/sdk':

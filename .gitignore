@@ -22,3 +22,6 @@ docs/application-draft.md
 # reference agent data
 agents/*/data/
 docs/evidence-runs/*-local-*.json
+apps/explorer/data/
+# published explorer snapshot (generated, small)
+!apps/explorer/dist/

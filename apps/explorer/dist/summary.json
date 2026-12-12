@@ -1,0 +1,194 @@
+{
+  "chainId": 42220,
+  "registry": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
+  "collectedAt": "2026-12-12T00:09:13.887Z",
+  "hooks": [],
+  "summary": {
+    "feedback": 30186,
+    "agents": 7807,
+    "clients": 4340,
+    "escrowBacked": 0,
+    "escrowBackedShare": 0,
+    "top10ClientShare": 0.7502815874908898,
+    "singleClientAgents": 5784,
+    "sprayClients": 9,
+    "sprayThreshold": 20,
+    "noEvidence": 7523,
+    "agentsByUniqueClients": {
+      "1": 5784,
+      "2-4": 1986,
+      "5+": 37
+    },
+    "topTags": [
+      {
+        "tag": "trust",
+        "count": 5292
+      },
+      {
+        "tag": "epoch-fitness",
+        "count": 3337
+      },
+      {
+        "tag": "sentinel8004",
+        "count": 2445
+      },
+      {
+        "tag": "tycoon",
+        "count": 1879
+      },
+      {
+        "tag": "agentguard",
+        "count": 1863
+      },
+      {
+        "tag": "liveness",
+        "count": 1800
+      },
+      {
+        "tag": "spawn",
+        "count": 1570
+      },
+      {
+        "tag": "successRate",
+        "count": 1408
+      },
+      {
+        "tag": "uptime",
+        "count": 1358
+      },
+      {
+        "tag": "responseTime",
+        "count": 1340
+      }
+    ],
+    "firstAt": 1770585359,
+    "lastAt": 1796831245
+  },
+  "topClients": [
+    {
+      "client": "0xc71a15fcb1149254f97059f6cf3f6ed43990ebd4",
+      "feedback": 4652,
+      "agents": 3533
+    },
+    {
+      "client": "0xf9946775891a24462cd4ec885d0d4e2675c84355",
+      "feedback": 4308,
+      "agents": 3605
+    },
+    {
+      "client": "0x7111d20fcf6bd84e398ab7940ce5a97981432954",
+      "feedback": 3453,
+      "agents": 1
+    },
+    {
+      "client": "0xc0296012cfbb0e6df5da7158b65dbc46dd9650e0",
+      "feedback": 3337,
+      "agents": 362
+    },
+    {
+      "client": "0xa06f907f7ea437ebe60e3d452831ec69e5be43a4",
+      "feedback": 2347,
+      "agents": 2111
+    },
+    {
+      "client": "0x924ba8d5c4b69ac8557f700ab4659497f0271d38",
+      "feedback": 1987,
+      "agents": 3
+    },
+    {
+      "client": "0x7a9d56e55aa0c069118f47af2ebe675cf0fc1ff6",
+      "feedback": 1271,
+      "agents": 5
+    },
+    {
+      "client": "0x089230e05a75322321502f726bd0edfa802187ed",
+      "feedback": 691,
+      "agents": 1
+    },
+    {
+      "client": "0x103040545ac5031a11e8c03dd11324c7333a13c7",
+      "feedback": 357,
+      "agents": 13
+    },
+    {
+      "client": "0xf483a68c19753322139d7f047dfac72fcc86f49d",
+      "feedback": 245,
+      "agents": 1
+    },
+    {
+      "client": "0x7191eae87142df900dbb2cfec7b2674bad109c4d",
+      "feedback": 233,
+      "agents": 1
+    },
+    {
+      "client": "0x68c83d75ee95860e83a893aa13556ade8411e3c8",
+      "feedback": 211,
+      "agents": 30
+    },
+    {
+      "client": "0x668add9213985e7fd613aec87767c892f4b9df1c",
+      "feedback": 204,
+      "agents": 199
+    },
+    {
+      "client": "0x9860d4456d3494ee688b1ebc668c1c3353667d76",
+      "feedback": 173,
+      "agents": 4
+    },
+    {
+      "client": "0x9f52c166c90567b7f9906c6319ef90af4f516856",
+      "feedback": 155,
+      "agents": 2
+    },
+    {
+      "client": "0x77c4a1cd22005b67eb9cceae7e9577188d7bca82",
+      "feedback": 118,
+      "agents": 6
+    },
+    {
+      "client": "0x92f2399940e928dfb78b01dbe1fe5831d2151628",
+      "feedback": 109,
+      "agents": 1
+    },
+    {
+      "client": "0xf653068677a9a26d5911da8abd1500d043ec807e",
+      "feedback": 93,
+      "agents": 89
+    },
+    {
+      "client": "0xb9b99161436184ab68a0d877290db9411c993cf5",
+      "feedback": 79,
+      "agents": 1
+    },
+    {
+      "client": "0xe7e9f27e02149696b33c332b1c2e19f4bf723e51",
+      "feedback": 72,
+      "agents": 2
+    },
+    {
+      "client": "0x02e97e243204780842d5ca34dfef465a959b18b3",
+      "feedback": 65,
+      "agents": 4
+    },
+    {
+      "client": "0x307d3f9657b67dc60b7d99b4d9a8734ce5e63b90",
+      "feedback": 52,
+      "agents": 1
+    },
+    {
+      "client": "0x31bbea701aa339ff8885539f7c93c6637fcc523e",
+      "feedback": 47,
+      "agents": 1
+    },
+    {
+      "client": "0xf9c63815a7396a45676cd6260856a10df66b2f0d",
+      "feedback": 44,
+      "agents": 44
+    },
+    {
+      "client": "0xe4d88c9a86bd42d4f5d05a234e6d56f71bb58582",
+      "feedback": 38,
+      "agents": 2
+    }
+  ]
+}

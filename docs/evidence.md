@@ -36,6 +36,7 @@ Every claim the code or the application depends on, with where it was checked. O
 | E28 | Celo docs: verify Foundry deployments with `forge verify-contract --chain-id 42220 <addr> <path> --etherscan-api-key $ETHERSCAN_API_KEY --watch` (also 11142220). Blockscout verification is referred to docs.blockscout.com. Safe Wallet (app.safe.global) is listed in Celo's wallet tools | celo-org/docs `build/tools/contract-verification/index.mdx`, `build/tools/wallets/index.mdx` | 2026-12-11 |
 | E29 | Safe batch → admin preflight works end to end on an anvil fork of Celo Sepolia (ADMIN ≠ deployer): 5 checks fail before the batch, `PREFLIGHT OK` after the 4 batched calls | `scripts/safe-batch.ts`, `scripts/check-admin.ts` | 2026-12-11 |
 | E30 | Evidence jobs on an anvil fork of Celo Sepolia: J1 completed with a third-party relay; J2 completed, priced per rate (0.25); J3 staged rejection; J4 staged expiry counted as a provider failure; S1 STRICT fund mined as reverted | `scripts/evidence-jobs.ts --local --strict-revert` | 2026-12-11 |
+| E31 | Celo mainnet ERC-8004 feedback snapshot (to 2026-12-12 00:09 UTC): 30,186 entries, 7,807 agents, 4,340 raters, top-10 raters 75.0%, 0 escrow-backed. Completeness spot check: collected count == registry `getLastIndex(agentId, client)` for 6 of 6 pairs (agents 9308, 187, 9895, 625, 5985, 9339) | `apps/explorer/src/collect.ts`; `cast call getLastIndex` on Forno | 2026-12-12 |
 
 ## Mainnet transactions
 (none yet)

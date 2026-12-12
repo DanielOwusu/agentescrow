@@ -24,7 +24,8 @@
 - R15/R16 written (ERC-8210 draft plus discussion thread; AgentFi ReputationHook review), and public `docs/related-work.md`. AgentFi's try/catch decoding finding was checked against our hook: it cannot brick our settlement. New threat-model entries T19 (expiry race, 3 new tests) and T20 (no revoke path). The application draft's `[VERIFY]` section is now filled in.
 - Mainnet prep (nothing sent): `scripts/safe-batch.ts` (Safe Transaction Builder JSON), `scripts/check-admin.ts` (read-only preflight), `scripts/evidence-jobs.ts` (J1–J4 plus S1, staged jobs labelled), and `docs/runbook-mainnet.md`. All three tested on a local fork (E29, E30). `deploy-sepolia.sh` now runs preflight, e2e and evidence jobs.
 - 3 more throwaway Sepolia keys (faulty provider, offline provider, relayer) are in `.env`.
-- Decisions D-010 to D-013, evidence E20 to E30. Celopedia installed locally (gitignored).
+- Raw-vs-verified explorer (`apps/explorer`, 4 tests) built from **all 30,186 mainnet ERC-8004 feedback entries**: the top-10 raters wrote 75%, 74% of rated agents have a single rater, 0 are escrow-backed. Spot-checked against the registry (E31). Written up in `docs/findings-raw-vs-verified.md` and the README.
+- Decisions D-010 to D-013, evidence E20 to E31. Celopedia installed locally (gitignored).
 
 ### Gates
 - G0: upstream tests pass ✅. R1/R3/R4/R6 notes ✅. Prezenti asked ✅ (already done by Daniel).
@@ -41,4 +42,4 @@
 ### Next
 - Live Sepolia run as soon as the 4 testnet addresses are funded.
 - `docs/architecture.md`; research R2, R5, R10–R13.
-- Phase 5: raw-vs-verified explorer, outreach drafts, upstream post draft, demo video script.
+- Phase 5: outreach drafts, upstream post draft, demo video script. Publish the explorer (GitHub Pages?) once Daniel approves.
