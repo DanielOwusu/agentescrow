@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "chainId": "42220",
+  "createdAt": 1797279242099,
+  "meta": {
+    "name": "AgentEscrow admin setup (chain 42220)",
+    "description": "Whitelist the AgentEscrow hooks, allow payment tokens, authorise validators. Fees stay 0.",
+    "txBuilderVersion": "1.16.5",
+    "createdFromSafeAddress": "0x2069f507fB47A2a7c3B8d91c5b1860913DcC6442",
+    "createdFromOwnerAddress": ""
+  },
+  "transactions": [
+    {
+      "to": "0xfD3a52C5FDd35F54ddD3897ceBB27092b635aC26",
+      "value": "0",
+      "data": "0xce79eb60000000000000000000000000f52326f583dda0b4f1f1555ef51dd5824669f1d30000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0xfD3a52C5FDd35F54ddD3897ceBB27092b635aC26",
+      "value": "0",
+      "data": "0xce79eb600000000000000000000000008cd93f592175b3adc8c3cdfc7a2e643a47129f4f0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0xfD3a52C5FDd35F54ddD3897ceBB27092b635aC26",
+      "value": "0",
+      "data": "0x28336098000000000000000000000000ceba9300f2b948710d2653dd7b07f33a8b32118c0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0xfD3a52C5FDd35F54ddD3897ceBB27092b635aC26",
+      "value": "0",
+      "data": "0x2833609800000000000000000000000048065fbbe25f71c9282ddf5e1cd6d6a887483d5e0000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    },
+    {
+      "to": "0xb0Dec66e4fb063c89A9F81Ce45bC64620Ee34298",
+      "value": "0",
+      "data": "0x4623c91d000000000000000000000000817364e139745e62904cb806494a1673d5ed06310000000000000000000000000000000000000000000000000000000000000001",
+      "contractMethod": null,
+      "contractInputsValues": null
+    }
+  ]
+}
