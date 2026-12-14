@@ -1,5 +1,6 @@
 import {
   BaseError,
+  getAbiItem,
   ContractFunctionRevertedError,
   decodeEventLog,
   keccak256,
@@ -40,8 +41,10 @@ export interface AgentEscrowOptions {
   publicClient: PublicClient<Transport, Chain | undefined>;
   walletClient?: WalletClient<Transport, Chain | undefined, Account | undefined>;
   deployment: Deployment;
-  /** Max block span per eth_getLogs request. */
+  /** Max block span per eth_getLogs request. Default 5000: Forno rejects larger ranges (evidence E34-era tests). */
   logChunk?: bigint;
+  /** Parallel eth_getLogs requests when scanning long ranges. Default 6. */
+  logConcurrency?: number;
   /** Optional Celo fee currency (e.g. USDC adapter) for gas. VERIFY adapter address in Celo docs before use. */
   feeCurrency?: Address;
   /** Optional calldata suffix (attribution tag) appended to every write. */
@@ -115,6 +118,7 @@ export class AgentEscrow {
   readonly walletClient?: AgentEscrowOptions["walletClient"];
   readonly deployment: Deployment;
   private readonly logChunk: bigint;
+  private readonly logConcurrency: number;
   private readonly feeCurrency?: Address;
   private readonly dataSuffix?: Hex;
   private readonly simulateRetries: number;
@@ -124,7 +128,8 @@ export class AgentEscrow {
     this.publicClient = o.publicClient;
     this.walletClient = o.walletClient;
     this.deployment = o.deployment;
-    this.logChunk = o.logChunk ?? 20_000n;
+    this.logChunk = o.logChunk ?? 5_000n;
+    this.logConcurrency = Math.max(1, o.logConcurrency ?? 6);
     this.feeCurrency = o.feeCurrency;
     this.dataSuffix = o.dataSuffix;
     this.simulateRetries = o.simulateRetries ?? 3;
@@ -351,21 +356,61 @@ export class AgentEscrow {
     return { count: BigInt(count), value: BigInt(value), decimals: Number(decimals) };
   }
 
-  private async getLogsChunked(address: Address | Address[], fromBlock?: bigint): Promise<Log[]> {
-    const latest = await this.publicClient.getBlockNumber();
-    const start = fromBlock ?? this.deployment.deployedAtBlock;
+  /** Splits [from, to] into chunks of `logChunk` blocks. */
+  private chunks(from: bigint, to: bigint): [bigint, bigint][] {
+    const out: [bigint, bigint][] = [];
+    for (let a = from; a <= to; a += this.logChunk) out.push([a, a + this.logChunk - 1n > to ? to : a + this.logChunk - 1n]);
+    return out;
+  }
+
+  /** eth_getLogs over a long range, in `logChunk`-sized requests, `logConcurrency` at a time, in block order. */
+  private async getLogsChunked(address: Address | Address[], fromBlock?: bigint, toBlock?: bigint, filter: object = {}): Promise<Log[]> {
+    const latest = toBlock ?? (await this.publicClient.getBlockNumber());
+    const parts = this.chunks(fromBlock ?? this.deployment.deployedAtBlock, latest);
     const logs: Log[] = [];
-    for (let from = start; from <= latest; from += this.logChunk) {
-      const to = from + this.logChunk - 1n > latest ? latest : from + this.logChunk - 1n;
-      logs.push(...(await this.publicClient.getLogs({ address, fromBlock: from, toBlock: to })));
+    for (let i = 0; i < parts.length; i += this.logConcurrency) {
+      const batch = await Promise.all(
+        parts.slice(i, i + this.logConcurrency).map(([a, b]) => this.publicClient.getLogs({ address, fromBlock: a, toBlock: b, ...filter } as never) as Promise<Log[]>),
+      );
+      for (const l of batch) logs.push(...l);
     }
     return logs;
   }
 
   /**
-   * Reconstructs every terminal job outcome from chain logs: hook JobBound/JobOutcome/FeedbackFailed,
-   * core JobSubmitted (deliverable), evaluator VerdictRelayed (validator). Client humans resolved via Self.
+   * The block window of a job: from its JobCreated to its JobOutcome (or the chain head if it has no outcome yet).
+   * Found with indexed jobId topics, searching backwards from the head, so receipts for recent jobs need few requests.
    */
+  async findJobWindow(jobId: bigint): Promise<{ fromBlock: bigint; toBlock: bigint }> {
+    const d = this.deployment;
+    const head = await this.publicClient.getBlockNumber();
+    const parts = this.chunks(d.deployedAtBlock, head).reverse();
+    const created = getAbiItem({ abi: erc8183Abi as Abi, name: "JobCreated" });
+    let fromBlock: bigint | null = null;
+    for (let i = 0; i < parts.length && fromBlock === null; i += this.logConcurrency) {
+      const batch = await Promise.all(
+        parts.slice(i, i + this.logConcurrency).map(([a, b]) =>
+          this.publicClient.getLogs({ address: d.core, event: created, args: { jobId }, fromBlock: a, toBlock: b } as never) as Promise<Log[]>,
+        ),
+      );
+      const hit = batch.flat()[0];
+      if (hit?.blockNumber != null) fromBlock = hit.blockNumber;
+    }
+    if (fromBlock === null) throw new Error(`job ${jobId}: JobCreated not found on core ${d.core}`);
+    const outcomeEv = getAbiItem({ abi: celoTrustHookAbi as Abi, name: "JobOutcome" });
+    const fwd = this.chunks(fromBlock, head);
+    for (let i = 0; i < fwd.length; i += this.logConcurrency) {
+      const batch = await Promise.all(
+        fwd.slice(i, i + this.logConcurrency).map(([a, b]) =>
+          this.publicClient.getLogs({ address: this.hooks, event: outcomeEv, args: { jobId }, fromBlock: a, toBlock: b } as never) as Promise<Log[]>,
+        ),
+      );
+      const hit = batch.flat()[0];
+      if (hit?.blockNumber != null) return { fromBlock, toBlock: hit.blockNumber };
+    }
+    return { fromBlock, toBlock: head };
+  }
+
   async getOutcomes(opts: { fromBlock?: bigint; resolveHumans?: boolean } = {}): Promise<OutcomeRecord[]> {
     const d = this.deployment;
     const logs = await this.getLogsChunked([d.core, d.strictHook, d.openHook, d.evaluator], opts.fromBlock);
@@ -533,9 +578,11 @@ export class AgentEscrow {
   // ─────────────────────────── receipts & verification ───────────────────────────
 
   /** Builds the deterministic receipt for a terminal job from chain data only. */
-  async buildReceipt(jobId: bigint): Promise<Receipt> {
+  /** Pass `window` (e.g. from an indexer) to skip the search for the job's block range. */
+  async buildReceipt(jobId: bigint, window?: { fromBlock: bigint; toBlock: bigint }): Promise<Receipt> {
     const job = await this.getJob(jobId);
-    const logs = await this.publicClient.getLogs({ address: [this.deployment.core, job.hook, this.deployment.evaluator], fromBlock: this.deployment.deployedAtBlock });
+    const w = window ?? (await this.findJobWindow(jobId));
+    const logs = await this.getLogsChunked([this.deployment.core, job.hook, this.deployment.evaluator], w.fromBlock, w.toBlock);
     let deliverable: Hex = `0x${"0".repeat(64)}`;
     let outcome: { scored: boolean; value: bigint; feedbackHash: Hex; settledAt: bigint; tx: Hex; agentId: bigint } | null = null;
     let validator: Address | null = null;
@@ -573,7 +620,7 @@ export class AgentEscrow {
       terminalStatus: job.status,
       settledAt: outcome.settledAt,
     };
-    const feedbackTx = outcome.scored ? await this.findFeedbackTx(outcome.agentId, job.hook, outcome.feedbackHash) : null;
+    const feedbackTx = outcome.scored ? await this.findFeedbackTx(outcome.tx, outcome.agentId, job.hook, outcome.feedbackHash) : null;
     return {
       version: 1,
       chainId: this.deployment.chainId,
@@ -599,15 +646,17 @@ export class AgentEscrow {
     };
   }
 
-  private async findFeedbackTx(agentId: bigint, hook: Address, feedbackHash: Hex): Promise<{ tx: Hex; writer: Address } | null> {
-    const logs = await this.publicClient.getLogs({
-      address: this.deployment.reputationRegistry,
-      event: erc8004ReputationExtraAbi[0],
-      args: { agentId, clientAddress: hook },
-      fromBlock: this.deployment.deployedAtBlock,
-    });
+  /** The hook writes feedback in the same transaction as JobOutcome, so the NewFeedback log is in that receipt. */
+  private async findFeedbackTx(outcomeTx: Hex, agentId: bigint, hook: Address, feedbackHash: Hex): Promise<{ tx: Hex; writer: Address } | null> {
+    const rcpt = await this.publicClient.getTransactionReceipt({ hash: outcomeTx });
+    const logs = parseEventLogs({ abi: erc8004ReputationExtraAbi, logs: rcpt.logs, eventName: "NewFeedback" }).filter(
+      (l) => l.address.toLowerCase() === this.deployment.reputationRegistry.toLowerCase(),
+    );
     for (const l of logs) {
-      if (l.args.feedbackHash === feedbackHash) return { tx: l.transactionHash as Hex, writer: l.args.clientAddress as Address };
+      const a = l.args as { agentId: bigint; clientAddress: Address; feedbackHash: Hex };
+      if (a.agentId === agentId && a.clientAddress.toLowerCase() === hook.toLowerCase() && a.feedbackHash === feedbackHash) {
+        return { tx: outcomeTx, writer: a.clientAddress };
+      }
     }
     return null;
   }
@@ -638,7 +687,7 @@ export class AgentEscrow {
       });
     }
     if (receipt.scored) {
-      const fb = await this.findFeedbackTx(BigInt(receipt.agentId), job.hook, receipt.feedbackHash);
+      const fb = await this.findFeedbackTx(receipt.txs.outcome, BigInt(receipt.agentId), job.hook, receipt.feedbackHash);
       checks.push({
         name: "ERC-8004 feedback with same hash exists",
         pass: !!fb,

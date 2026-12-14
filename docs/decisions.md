@@ -65,3 +65,9 @@ Format: context, options, choice, reason.
 - Options: (a) require a sticky single-node RPC; (b) retry blindly; (c) wait for the RPC to reach the mined block, retry only *simulated reverts* a bounded number of times, and make `fund` use the price the buyer agreed to.
 - Choice: (c). After each mined tx the SDK waits until `getBlockNumber` reaches that block. A simulated revert is retried 3 times, 1.5 s apart (`simulateRetries`, `retryDelayMs`); a real revert repeats and is thrown. `fund(jobId, { token, budget })` passes the agreed values to the core's `expectedToken`/`expectedBudget`, so a provider that changes the price between the buyer's check and the fund makes the fund revert. Without `expected`, `fund` waits briefly for a non-zero budget.
 - Reason: this keeps public RPCs usable for any integrator, and it fixes a real gap: before this, the SDK re-read the budget at fund time, which bypassed the core's price protection.
+
+## D-015: Receipts are published on GitHub Pages (2026-12-14)
+- Context: `CeloTrustHook.receiptsBaseURI` is set once in the constructor with no setter, and every feedback entry links to `<base>/receipts/<core>/<jobId>.json`. On mainnet it must point at a real, lasting host.
+- Options: (a) GitHub Pages under the repo; (b) a custom domain (flexible hosting, costs money and setup time); (c) a self-hosted indexer (needs a server to stay up).
+- Choice: (a), chosen by Daniel. Base `https://danielowusu.github.io/agentescrow`. A scheduled workflow (`.github/workflows/pages.yml`, every 30 min) runs `packages/indexer/src/export.ts`, which writes one static JSON per terminal job and reuses already-published receipts only when their hash matches the onchain outcome.
+- Trade-off, stated plainly: the links break if the repo or the GitHub account is renamed. Receipts stay recomputable from chain data (`agentescrow verify`), so a broken link loses convenience, not verifiability.

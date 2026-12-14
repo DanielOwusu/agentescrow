@@ -54,3 +54,14 @@
 
 ### Next (needs Daniel)
 - Mainnet: create the Safe (2 signers), create the mainnet agent wallets in his own terminal, and fund them. Get an `ETHERSCAN_API_KEY`. Find https hosting for the two providers. Then follow docs/runbook-mainnet.md.
+
+## 2026-12-14 (Day 4)
+
+### Done
+- Mainnet prep (Daniel): MetaMask, 10.997 CELO from a friend, 7 agent wallets created in his own terminal and funded (all checked onchain), admin Safe 2-of-2 (E35), Etherscan key in `.env` (checked without printing it).
+- Fixed an SDK bug that would have broken receipts, `verify` and the indexer about 28 h after any deploy (E36), with a regression test.
+- Receipts site on GitHub Pages (D-015, E38) and `scripts/verify-sources.sh` (Blockscout, no key; E37).
+
+### Next
+- USDC for the buyer (friend converting on Binance; 3 USDC → AE_BUYER).
+- Mainnet dry run (simulation, no keys), then Daniel broadcasts the deploy from his terminal.

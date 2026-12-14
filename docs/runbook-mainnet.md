@@ -19,7 +19,8 @@ Every step that touches Celo mainnet is signed by Daniel. Admin actions go throu
 
 ```bash
 cd contracts
-ADMIN=<SAFE> TREASURY=<SAFE> VALIDATORS= RECEIPTS_BASE_URL=https://<indexer-host> \
+ADMIN=0x2069f507fB47A2a7c3B8d91c5b1860913DcC6442 TREASURY=0x2069f507fB47A2a7c3B8d91c5b1860913DcC6442 VALIDATORS= \
+  RECEIPTS_BASE_URL=https://danielowusu.github.io/agentescrow \
   forge script script/DeployAgentEscrow.s.sol --rpc-url https://forno.celo.org \
   --private-key $DEPLOYER_PK --broadcast --slow
 ```
@@ -28,13 +29,15 @@ ADMIN=<SAFE> TREASURY=<SAFE> VALIDATORS= RECEIPTS_BASE_URL=https://<indexer-host
 - Because ADMIN ≠ deployer, the script does **no** admin setup. It writes `deployments/42220.json` and prints the Safe calls.
 - Leave `VALIDATORS` empty here. Validators are authorised by the Safe in step 2.
 
-Verify the sources (core implementation, proxy, both hooks, evaluator):
+`RECEIPTS_BASE_URL` is permanent: the hook has no setter (D-015). Check it in the dry-run output before broadcasting.
+
+Verify the sources (core implementation, proxy, both hooks, evaluator). Blockscout needs no key; `--etherscan` also submits to Etherscan/Celoscan with `ETHERSCAN_API_KEY` from `.env`. Etherscan's free tier for Celo mainnet has a shared daily cap (E37), so retry that part after 00:00 UTC if it says the limit is reached:
 
 ```bash
-forge verify-contract --chain-id 42220 <address> <path:Contract> --etherscan-api-key $ETHERSCAN_API_KEY --watch
+./scripts/verify-sources.sh contracts/deployments/42220.json [--etherscan]
 ```
 
-Blockscout verification follows docs.blockscout.com/devs/verification (**VERIFY** the exact flags before use). Record every address and verification link in `docs/evidence.md`.
+It must end with `SOURCES VERIFIED`. The flags were tested on Celo Sepolia (E37). Record every address and verification link in `docs/evidence.md`.
 
 ## 2. Admin setup through the Safe
 

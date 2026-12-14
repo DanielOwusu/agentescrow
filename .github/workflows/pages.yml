@@ -1,0 +1,46 @@
+name: Receipts site
+# Publishes https://danielowusu.github.io/agentescrow : the receipts the hook links to onchain
+# (feedbackURI = <base>/receipts/<core>/<jobId>.json) plus an evidence page. Read-only: no keys, no transactions.
+on:
+  push:
+    branches: [main]
+    paths: ["contracts/deployments/**", "packages/indexer/src/export.ts", "packages/sdk/src/**", ".github/workflows/pages.yml"]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @agentescrow/sdk build
+      # Reuse receipts already published (terminal receipts never change) so each run only builds new ones.
+      - run: npx tsx packages/indexer/src/export.ts --out site --reuse https://danielowusu.github.io/agentescrow
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
