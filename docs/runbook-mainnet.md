@@ -25,6 +25,10 @@ ADMIN=0x2069f507fB47A2a7c3B8d91c5b1860913DcC6442 TREASURY=0x2069f507fB47A2a7c3B8
   --private-key $DEPLOYER_PK --broadcast --slow
 ```
 
+Dry run first (no key, sends nothing): the same command with `--sender 0xEb5823e32fA17aC41b073E020AAa192E19aD94C4` instead of `--private-key … --broadcast --slow`. Delete the simulated `deployments/42220.json` afterwards. Result on 2026-12-14 (E39): 5 contracts, 13.72M gas limit, receipts URL present in both hooks.
+
+**Deployer balance: at least 4 CELO.** forge sends each tx with max fee = 2 × base fee (400 gwei at a 200 gwei base fee), and the chain requires `gasLimit × maxFee` in the balance for every tx. With 2.5 CELO the second hook would fail. Actual spend is about 2.1–2.7 CELO; sweep the rest back afterwards.
+
 - `DEPLOY_MOCK_TOKEN` is refused on mainnet. The token list is USDC and USDT.
 - Because ADMIN ≠ deployer, the script does **no** admin setup. It writes `deployments/42220.json` and prints the Safe calls.
 - Leave `VALIDATORS` empty here. Validators are authorised by the Safe in step 2.
