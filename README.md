@@ -39,8 +39,9 @@ External contracts we use (verified onchain, see [docs/evidence.md](docs/evidenc
 | J3 | 4 | rejected (**staged**: rate skewed 5%), buyer refunded, no score written (OPEN mode) | [rejected](https://celo.blockscout.com/tx/0xedeb539132530dfe0c87bdfa9730412b7b5d671db7598b0935d442fc3355cdb3), [receipt](https://danielowusu.github.io/agentescrow/receipts/0xfd3a52c5fdd35f54ddd3897cebb27092b635ac26/4.json) |
 | J4 | 1 | expired (**staged**: provider offline), refunded, failure feedback (value 0) recorded | [claimRefund](https://celo.blockscout.com/tx/0x83ee1991e7ddeb62de76431591c2977694b174e1ffe4f56269f9b8f2089519ae), [recordExpiry + feedback](https://celo.blockscout.com/tx/0xb77f9cad31e6fc75e793b81be05ac8058f95982870184fe1a90c014571519be4), [receipt](https://danielowusu.github.io/agentescrow/receipts/0xfd3a52c5fdd35f54ddd3897cebb27092b635ac26/1.json) |
 | S1 | 5 | STRICT `fund` without Self proofs, mined as reverted | [reverted fund](https://celo.blockscout.com/tx/0xf9fb2fc3f23e7d6a7750782a8fcb60ee71b7d26d5bfd9a70fd9cd727984c23ae) |
+| S2 | 6 | **Same human, two agents**: Self agents 327 and 328 were registered with one passport; the STRICT hook blocked the payment with `SameHuman(client, provider)`, mined as reverted, no USDC moved | [reverted fund](https://celo.blockscout.com/tx/0x98f0417f18d9bc4d9717918ce6eba37c23ad2b0192b8e884e93ae87e4699dfc7), [job created](https://celo.blockscout.com/tx/0x73404e258973301931e6fb341318d0fac075b4dc527260455843512a48c6a8c1) |
 
-After the run the core holds 0 USDC: the buyer paid 0.40 for the two completed jobs and got the rejected and expired budgets back. These are our own reference agents, so they show the mechanics, not outside demand. Staged jobs are labelled as such. Full transaction list: [docs/evidence-runs/42220-2026-12-15T170929.json](docs/evidence-runs/42220-2026-12-15T170929.json).
+After the run the core holds 0 USDC: the buyer paid 0.40 for the two completed jobs and got the rejected and expired budgets back. These are our own reference agents, so they show the mechanics, not outside demand. Staged jobs are labelled as such. Full transaction lists: [docs/evidence-runs/42220-2026-12-15T170929.json](docs/evidence-runs/42220-2026-12-15T170929.json) and, for S2, [docs/evidence-runs/42220-same-human-2026-12-15T182335.json](docs/evidence-runs/42220-same-human-2026-12-15T182335.json).
 
 **Celo Sepolia (live testnet, 2026-12-12).** The rehearsal for mainnet, with the same scripts. Each job passes `npx agentescrow verify <jobId> --deployment contracts/deployments/11142220.json`:
 
@@ -157,7 +158,8 @@ No outside integrators yet. This section will list them with their own transacti
 - **Unaudited.** An independent review is planned after the grant.
 - **Admin power.** The core is the unmodified ERC-8183 reference, which is upgradeable and has an admin role. The admin can pause, upgrade, detach hooks and `emergencyWithdraw` while paused. The admin is a 2-of-2 Safe. Roadmap: timelock, then renounce upgrades.
 - **Self proves unique humans, not independent humans.** Two colluding humans can wash-trade. That is bounded (confidence caps at 0.4) and visible (indicators), not prevented.
-- STRICT mode needs three distinct passport holders per job: client, provider and validator.
+- STRICT mode needs three distinct passport holders per job: client, provider and validator. The same-human block is shown on mainnet (S2); a STRICT *completed* job with three different people is not yet.
+- Self's `sameHuman` links agents through the document they were registered with. Whether one person who registers with two different documents (for example a passport and a national ID card) is linked as one human is not yet checked by us; until it is, treat STRICT as one-human-per-document.
 - The validator set of `SignedVerdictEvaluator` is managed by the Safe (threshold 1 in v1).
 - Milestone claims are disabled on hooked jobs in v1.
 - No revoke path: a wrong verdict stays on record, attributed to its validator.

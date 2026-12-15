@@ -1,0 +1,45 @@
+{
+  "chainId": 42220,
+  "deployment": {
+    "chainId": 42220,
+    "core": "0xfD3a52C5FDd35F54ddD3897ceBB27092b635aC26",
+    "evaluator": "0xb0Dec66e4fb063c89A9F81Ce45bC64620Ee34298",
+    "strictHook": "0xF52326f583dDa0b4F1F1555Ef51dd5824669f1D3",
+    "openHook": "0x8Cd93F592175b3Adc8c3cdFC7A2e643A47129f4F",
+    "identityRegistry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "reputationRegistry": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
+    "selfRegistry": "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944",
+    "tokens": {
+      "USDC": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
+      "USDT": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e"
+    },
+    "deployedAtBlock": "85378307"
+  },
+  "rows": [
+    {
+      "id": "S2",
+      "jobId": "6",
+      "outcome": "fund-reverted",
+      "staged": true,
+      "reason": "SameHuman(0x4342E2f0843a0d9D4e2B34BEb6C5494cce9Fc58C, 0x341237BA28958c3B8281C16fd44523619184144f)",
+      "selfAgents": {
+        "a": "327",
+        "b": "328"
+      },
+      "erc8004AgentB": "10362",
+      "client": "0x4342E2f0843a0d9D4e2B34BEb6C5494cce9Fc58C",
+      "provider": "0x341237BA28958c3B8281C16fd44523619184144f",
+      "txs": {
+        "topUpCeloA": "0xcf99341de881518e33a29cc88eea8175fac4a1c366c924fe06811b751a0b23a9",
+        "topUpCeloB": "0xf0a583243864fbbdbcc3bdeaa9ebe639a14baa1af10ea5572bba5fda4fae8a38",
+        "topUpUsdcA": "0x949009b2145f6d5c9d958c056bb73a3d7ee91b4f568c4892a035c00d98b427f4",
+        "registerB": "0x426e5386afb77ef8a56fd88a4467d7fb24d7fcb7e35c1c77ba0892ad47eae971",
+        "create": "0x73404e258973301931e6fb341318d0fac075b4dc527260455843512a48c6a8c1",
+        "setBudget": "0x107f4adf5950fde08ac54b73a6a8b4a32ab3dcbbbf51e08cf86cf338d61ee8de",
+        "approve": "0xdd9a28caa6a52a5391e101170c9afbf9364f4048873101ef94197e3d4b4031ab",
+        "revertedFund": "0x98f0417f18d9bc4d9717918ce6eba37c23ad2b0192b8e884e93ae87e4699dfc7"
+      },
+      "note": "STRICT gate: two agents registered with one passport cannot transact with each other"
+    }
+  ]
+}
