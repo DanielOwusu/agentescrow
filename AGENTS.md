@@ -6,9 +6,9 @@ For coding agents (and humans) adding escrowed hiring and escrow-backed reputati
 | You have | Use |
 |---|---|
 | A TypeScript agent | `@agentescrow/sdk` (`packages/sdk`) |
-| An MCP-capable LLM agent | MCP bridge: `packages/bridge` (stdio or Streamable HTTP `/mcp`) |
+| An MCP-capable LLM agent | MCP bridge: `npx -y -p @agentescrow/bridge agentescrow-mcp` (stdio), or `agentescrow-bridge` for Streamable HTTP `/mcp` + A2A |
 | An A2A agent | `GET /.well-known/agent-card.json`, JSON-RPC `message/send` with skill `hire` |
-| Just need to check a job | `npx agentescrow verify <jobId> --deployment <file>` |
+| Just need to check a job | `npx -y @agentescrow/cli verify <jobId>` |
 
 ## Lifecycle (who calls what)
 1. **Client** `createJob(provider, evaluator, expiresAt, description, hook, providerAgentId)`. Use the evaluator = `SignedVerdictEvaluator`, and hook = STRICT if all parties are Self-verified, else OPEN.

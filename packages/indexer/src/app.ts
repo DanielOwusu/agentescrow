@@ -84,6 +84,6 @@ export function evidencePage(rows: OutcomeRecord[], core: string, explorer: stri
     .join("\n");
   return `<!doctype html><meta charset="utf-8"><title>AgentEscrow evidence</title>
 <style>body{font:14px system-ui;margin:2rem;max-width:1000px}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}</style>
-<h1>AgentEscrow: settled jobs</h1><p>Every row is reproducible from chain data: <code>npx agentescrow verify &lt;jobId&gt;</code>. Core <code>${esc(core)}</code>.</p>
+<h1>AgentEscrow: settled jobs</h1><p>Every row is reproducible from chain data: <code>npx -y @agentescrow/cli verify &lt;jobId&gt;</code>. Core <code>${esc(core)}</code>.</p>
 <table><tr><th>job</th><th>agent</th><th>outcome</th><th>scored</th><th>budget (USD)</th><th>tx</th><th>receipt</th></tr>${tr}</table>`;
 }

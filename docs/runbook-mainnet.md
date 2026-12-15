@@ -94,7 +94,7 @@ What it produces:
 - About 1 USDC moves in total.
 - The script writes `docs/evidence-runs/42220-<time>.json` and prints the Markdown rows for `docs/evidence.md`.
 - Keep the staged labels.
-- Then check each job independently: `npx agentescrow verify <jobId> --deployment contracts/deployments/42220.json`.
+- Then check each job independently: `npx -y @agentescrow/cli verify <jobId>`.
 
 Not covered by the script (manual, when possible):
 - **STRICT completed job:** needs three Self-verified humans. Run `buyer-treasury` with `MODE=strict` against the provider and validator.

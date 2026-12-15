@@ -21,6 +21,7 @@
 - [Evidence](https://github.com/DanielOwusu/agentescrow/blob/main/docs/evidence.md): every address and claim with its source
 
 ## Code
-- [SDK](https://github.com/DanielOwusu/agentescrow/tree/main/packages/sdk): TypeScript (viem)
-- [MCP + A2A bridge](https://github.com/DanielOwusu/agentescrow/tree/main/packages/bridge)
+- [SDK](https://github.com/DanielOwusu/agentescrow/tree/main/packages/sdk): TypeScript (viem). `npm i @agentescrow/sdk`; Celo mainnet addresses built in via `knownDeployment(42220)`
+- [MCP + A2A bridge](https://github.com/DanielOwusu/agentescrow/tree/main/packages/bridge): `npx -y -p @agentescrow/bridge agentescrow-mcp` (stdio) or `agentescrow-bridge` (HTTP `/mcp`, A2A `/a2a`). Keyless by default
+- Verify a job: `npx -y @agentescrow/cli verify <jobId>`
 - [Contracts](https://github.com/DanielOwusu/agentescrow/tree/main/contracts/src)

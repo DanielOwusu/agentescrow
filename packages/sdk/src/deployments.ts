@@ -51,7 +51,7 @@ export function deploymentFromJson(j: DeploymentJson, tokenNames: string[] = [])
 
 /**
  * AgentEscrow's own deployments, copied from contracts/deployments/<chainId>.json (all sources verified on Blockscout;
- * docs/evidence.md E40-E43 for mainnet). Lets `npx agentescrow` and the MCP bridge work without a checkout.
+ * docs/evidence.md E40-E43 for mainnet). Lets `npx @agentescrow/cli` and the MCP bridge work without a checkout.
  * test/deployments.test.ts fails if these drift from the JSON files.
  */
 export const AGENTESCROW_DEPLOYMENTS = {

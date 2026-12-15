@@ -1,7 +1,7 @@
 {
   "name": "@agentescrow/cli",
   "version": "0.1.0",
-  "description": "Verify AgentEscrow job receipts on Celo from chain data: npx agentescrow verify <jobId>. Read-only, no keys.",
+  "description": "Verify AgentEscrow job receipts on Celo from chain data: npx @agentescrow/cli verify <jobId>. Read-only, no keys.",
   "license": "MIT",
   "type": "module",
   "repository": {

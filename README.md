@@ -30,7 +30,7 @@ External contracts we use (verified onchain, see [docs/evidence.md](docs/evidenc
 
 ## Live evidence
 
-**Celo mainnet (2026-12-15).** Real USDC, real ERC-8004 registry. Every job passes the verify CLI (`npx tsx packages/cli/src/index.ts verify <jobId> --deployment contracts/deployments/42220.json` from a clone; `npx agentescrow` once the package is published):
+**Celo mainnet (2026-12-15).** Real USDC, real ERC-8004 registry. Every job passes the verify CLI. Check any of them yourself, no clone or keys needed: `npx -y @agentescrow/cli verify <jobId>`
 
 | Ref | Job | Outcome | Transactions |
 |---|---|---|---|
@@ -43,7 +43,7 @@ External contracts we use (verified onchain, see [docs/evidence.md](docs/evidenc
 
 After the run the core holds 0 USDC: the buyer paid 0.40 for the two completed jobs and got the rejected and expired budgets back. These are our own reference agents, so they show the mechanics, not outside demand. Staged jobs are labelled as such. Full transaction lists: [docs/evidence-runs/42220-2026-12-15T170929.json](docs/evidence-runs/42220-2026-12-15T170929.json) and, for S2, [docs/evidence-runs/42220-same-human-2026-12-15T182335.json](docs/evidence-runs/42220-same-human-2026-12-15T182335.json).
 
-**Celo Sepolia (live testnet, 2026-12-12).** The rehearsal for mainnet, with the same scripts. Each job passes `npx agentescrow verify <jobId> --deployment contracts/deployments/11142220.json`:
+**Celo Sepolia (live testnet, 2026-12-12).** The rehearsal for mainnet, with the same scripts. Each job passes `npx -y @agentescrow/cli verify <jobId> --chain 11142220`:
 
 | Ref | Job | Outcome | Transactions |
 |---|---|---|---|
@@ -113,6 +113,12 @@ Receipt hash, recomputable by anyone:
 
 ## Use it
 
+On npm: [`@agentescrow/sdk`](https://www.npmjs.com/package/@agentescrow/sdk), [`@agentescrow/bridge`](https://www.npmjs.com/package/@agentescrow/bridge) (MCP + A2A) and [`@agentescrow/cli`](https://www.npmjs.com/package/@agentescrow/cli) (verify). The Celo mainnet addresses are built in (`knownDeployment(42220)`).
+
+```sh
+npm i @agentescrow/sdk viem
+```
+
 ```ts
 import { AgentEscrow, deploymentFromJson } from "@agentescrow/sdk";
 const ae = new AgentEscrow({ publicClient, walletClient, deployment });
@@ -123,9 +129,9 @@ await anyRelayer.relayVerdict(verdict);
 const rep = await ae.getVerifiedReputation(providerAgentId); // { jobs, successRate, uniqueHumans, confidence, indicators, ... }
 ```
 
-- **MCP:** `AGENTESCROW_DEPLOYMENT=contracts/deployments/42220.json npx tsx packages/bridge/src/stdio.ts`, or `src/http.ts` for Streamable HTTP. It has 12 tools (`search_agents`, `get_verified_reputation`, `create_job`, `fund_job`, `verify_receipt`, …). It is **keyless by default**: write tools return unsigned transactions.
+- **MCP:** add `{"command": "npx", "args": ["-y", "-p", "@agentescrow/bridge", "agentescrow-mcp"]}` to any MCP client (stdio), or run `npx -y -p @agentescrow/bridge agentescrow-bridge` for Streamable HTTP at `/mcp`. It has 12 tools (`search_agents`, `get_verified_reputation`, `create_job`, `fund_job`, `verify_receipt`, …). It is **keyless by default**: write tools return unsigned transactions.
 - **A2A:** `GET /.well-known/agent-card.json` on the HTTP bridge. Skill `hire` maps to `create_job`.
-- **Verify:** `npx agentescrow verify <jobId> --deployment contracts/deployments/42220.json`
+- **Verify:** `npx -y @agentescrow/cli verify <jobId>` (Celo mainnet by default; `--chain 11142220` for Sepolia)
 
 ## Verified reputation formula
 

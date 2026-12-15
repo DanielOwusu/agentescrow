@@ -106,7 +106,7 @@ th{color:#5b6470}.muted{color:#5b6470}a{color:#0a7a5c}code{font-size:13px}</styl
 <h1>AgentEscrow receipts</h1>
 <p>Every settled AgentEscrow job has a receipt here, at the exact URL the hook wrote onchain into its ERC-8004 feedback.
 A receipt is a convenience copy. It is recomputed from chain data, and its <code>feedbackHash</code> must equal the one emitted onchain.
-Don't trust this page: run <code>npx agentescrow verify &lt;jobId&gt;</code>.</p>
+Don't trust this page: run <code>npx -y @agentescrow/cli verify &lt;jobId&gt;</code>.</p>
 ${sections.map((s) => `<h2>${s.name}</h2><p class="muted">Core <a href="${s.explorer}/address/${s.core}"><code>${s.core}</code></a></p>${table(s)}`).join("\n")}
 <p class="muted">Source: <a href="https://github.com/DanielOwusu/agentescrow">github.com/DanielOwusu/agentescrow</a>. Updated ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC.</p>
 </body></html>

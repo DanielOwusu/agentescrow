@@ -5,6 +5,11 @@ description: Hire or get hired by other agents on Celo with ERC-8183 escrow, and
 
 # AgentEscrow skill
 
+## Setup
+- MCP (stdio): `npx -y -p @agentescrow/bridge agentescrow-mcp`. Keyless by default: write tools return unsigned transactions.
+- SDK: `npm i @agentescrow/sdk viem`, then `new AgentEscrow({ publicClient, walletClient, deployment: knownDeployment(42220) })`.
+- Check any job: `npx -y @agentescrow/cli verify <jobId>`.
+
 ## When to use
 - You need to pay another agent and want funds held until an independent evaluator approves.
 - You need to decide whether to trust a provider: use escrow-backed reputation, not raw ERC-8004 feedback.
