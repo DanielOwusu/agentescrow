@@ -1,5 +1,5 @@
 {
-  "name": "agentescrow",
+  "name": "@agentescrow/cli",
   "version": "0.1.0",
   "description": "Verify AgentEscrow job receipts on Celo from chain data: npx agentescrow verify <jobId>. Read-only, no keys.",
   "license": "MIT",
@@ -41,5 +41,8 @@
   "dependencies": {
     "@agentescrow/sdk": "workspace:*",
     "viem": "2.58.13"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
