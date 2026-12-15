@@ -29,3 +29,5 @@ apps/explorer/data/
 docs/outreach/
 contracts/broadcast/**/*.recovery.lock
 screenshots/
+video/
+.impeccable/
