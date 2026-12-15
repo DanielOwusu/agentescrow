@@ -10,10 +10,10 @@
  */
 import { readFileSync } from "node:fs";
 import type { Server } from "node:http";
-import { createWalletClient, http, parseAbi, type Address, type Hex } from "viem";
+import { createWalletClient, http, parseAbi, type AbiEvent, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { JobStatus, buildRegistrationFile } from "../packages/sdk/src/index.js";
-import { agentContext, attributionOf, chainRateReader, mainnetDataClient, sleep, type AgentContext } from "../agents/common/src/index.js";
+import { agentContext, attributionOf, chainRateReader, mainnetDataClient, scanEvents, sleep, type AgentContext } from "../agents/common/src/index.js";
 import { RatesProvider, createApp } from "../agents/provider-rates/src/provider.js";
 import { x402QuoteGate } from "../agents/provider-rates/src/x402.js";
 import { BasicValidator } from "../agents/validator-basic/src/validator.js";
@@ -149,12 +149,13 @@ async function main() {
   check("faulty provider: OPEN-mode rejection writes no negative score (D-009), and no success either", rf.jobs === 0 && rf.successes === 0);
 
   console.log("\n[attribution] ERC-8021 tag on agent transactions");
-  const created = await pc.getContractEvents({
+  const w = await buyer.ae.findJobWindow(a.jobId);
+  const { logs: created } = await scanEvents(pc, {
     address: buyer.deployment.core,
-    abi: parseAbi(["event JobCreated(uint256 indexed jobId, address indexed client, address indexed provider, address evaluator, uint48 expiredAt, address hook)"]),
-    eventName: "JobCreated",
+    event: parseAbi(["event JobCreated(uint256 indexed jobId, address indexed client, address indexed provider, address evaluator, uint48 expiredAt, address hook)"])[0] as AbiEvent,
     args: { jobId: a.jobId },
-    fromBlock: buyer.deployment.deployedAtBlock,
+    fromBlock: w.fromBlock,
+    toBlock: w.toBlock,
   });
   const tx = await pc.getTransaction({ hash: created[0]!.transactionHash });
   const codes = attributionOf(tx.input);

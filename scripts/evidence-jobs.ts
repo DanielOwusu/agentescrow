@@ -21,12 +21,14 @@
  * registration files. They must reach this process on PROVIDER_PORT (8811) and FAULTY_PROVIDER_PORT (8812),
  * which is where the deliverables are served. Defaults: http://127.0.0.1:<port>. Mainnet requires https.
  * Existing agents: set PROVIDER_AGENT_ID / FAULTY_PROVIDER_AGENT_ID / OFFLINE_PROVIDER_AGENT_ID to skip registration.
+ * Resuming an interrupted run: --resume-j4 <jobId> reuses a funded J4 instead of creating one, and
+ * --resume-j1 <jobId> records an already completed J1 from chain data instead of running it again.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createWalletClient, http, parseAbi, type Address, type Hex } from "viem";
+import { createWalletClient, http, parseAbi, type AbiEvent, type Address, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { JobStatus, buildRegistrationFile } from "../packages/sdk/src/index.js";
-import { agentContext, chainRateReader, mainnetDataClient, sleep, type AgentContext } from "../agents/common/src/index.js";
+import { agentContext, chainRateReader, mainnetDataClient, scanEvents, sleep, type AgentContext } from "../agents/common/src/index.js";
 import { RatesProvider, createApp } from "../agents/provider-rates/src/provider.js";
 import { BasicValidator } from "../agents/validator-basic/src/validator.js";
 import { hire } from "../agents/buyer-treasury/src/buyer.js";
@@ -79,7 +81,10 @@ const check = (name: string, ok: boolean, detail = "") => {
   if (!ok) failures++;
 };
 
-async function txOf(eventName: string, jobId: bigint, address: Address): Promise<Hex | undefined> {
+type Window = { fromBlock: bigint; toBlock: bigint };
+
+/** Last tx emitting `eventName` for this job, searched only inside the job's block window, in RPC-sized chunks. */
+async function txOf(eventName: string, jobId: bigint, address: Address, window?: Window): Promise<Hex | undefined> {
   const abis: Record<string, string> = {
     JobCreated: "event JobCreated(uint256 indexed jobId, address indexed client, address indexed provider, address evaluator, uint48 expiredAt, address hook)",
     JobFunded: "event JobFunded(uint256 indexed jobId, address indexed client, uint256 amount)",
@@ -88,15 +93,18 @@ async function txOf(eventName: string, jobId: bigint, address: Address): Promise
     JobRejected: "event JobRejected(uint256 indexed jobId, address indexed rejector, bytes32 reason)",
     JobExpired: "event JobExpired(uint256 indexed jobId)",
   };
-  const logs = await pc.getContractEvents({ address, abi: parseAbi([abis[eventName]!]), eventName, args: { jobId } as never, fromBlock: buyer.deployment.deployedAtBlock } as never);
-  return (logs.at(-1) as { transactionHash?: Hex } | undefined)?.transactionHash;
+  const w = window ?? (await buyer.ae.findJobWindow(jobId));
+  const event = parseAbi([abis[eventName]!])[0] as AbiEvent;
+  const { logs } = await scanEvents(pc, { address, event, args: { jobId }, fromBlock: w.fromBlock, toBlock: w.toBlock });
+  return logs.at(-1)?.transactionHash;
 }
 
 async function lifecycle(jobId: bigint) {
   const core = buyer.deployment.core;
   const out: Record<string, Hex> = {};
+  const w = await buyer.ae.findJobWindow(jobId);
   for (const e of ["JobCreated", "JobFunded", "JobSubmitted", "JobCompleted", "JobRejected", "JobExpired"]) {
-    const h = await txOf(e, jobId, core);
+    const h = await txOf(e, jobId, core, w);
     if (h) out[e.replace("Job", "").toLowerCase()] = h;
   }
   return out;
@@ -201,13 +209,37 @@ async function main() {
 
   // J4 first on live chains: its expiry has to elapse in real time (core minimum is now + 5 minutes).
   console.log("\n[J4 staged] offline provider: priced, funded, never delivered");
-  const now = (await pc.getBlock()).timestamp;
-  const j4exp = now + 330n;
-  const j4 = await buyer.ae.createJob({ provider: offline.address, providerAgentId: offlineId, expiresAt: j4exp, description: "rates:EURm", mode: "open" });
-  await offline.ae.setBudget(j4.jobId, token, 130_000n);
-  await buyer.ae.fund(j4.jobId, { token, budget: 130_000n });
+  let j4: { jobId: bigint };
+  let j4exp: bigint;
+  if (arg("resume-j4")) {
+    j4 = { jobId: BigInt(arg("resume-j4")!) };
+    const j = await buyer.ae.getJob(j4.jobId);
+    if (j.status !== JobStatus.Funded || j.provider.toLowerCase() !== offline.address.toLowerCase()) fail(`--resume-j4 ${j4.jobId}: not a funded job of the offline provider`);
+    j4exp = j.expiredAt;
+    log(`resuming job ${j4.jobId} (expires at ${j4exp})`);
+  } else {
+    j4exp = (await pc.getBlock()).timestamp + 330n;
+    j4 = await buyer.ae.createJob({ provider: offline.address, providerAgentId: offlineId, expiresAt: j4exp, description: "rates:EURm", mode: "open" });
+    await offline.ae.setBudget(j4.jobId, token, 130_000n);
+    await buyer.ae.fund(j4.jobId, { token, budget: 130_000n });
+  }
 
   console.log("\n[J1] honest provider, 1 rate, verdict relayed by a third party");
+  if (arg("resume-j1")) {
+    const id = BigInt(arg("resume-j1")!);
+    const j = await buyer.ae.getJob(id);
+    const w = await buyer.ae.findJobWindow(id);
+    const relayEv = parseAbi(["event VerdictRelayed(uint256 indexed jobId, address indexed validator, bool approve, bytes32 reasonHash, address relayer)"])[0] as AbiEvent;
+    const { logs } = await scanEvents(pc, { address: buyer.deployment.evaluator, event: relayEv, args: { jobId: id }, fromBlock: w.fromBlock, toBlock: w.toBlock });
+    const relay = logs.at(-1);
+    if (!relay) fail(`--resume-j1 ${id}: no relayed verdict found`);
+    log(`resuming completed job ${id}`);
+    check("J1 completed", j.status === JobStatus.Completed, `job ${id}`);
+    check("J1 verdict relayed by a wallet that is not the validator", String(relay.args.relayer).toLowerCase() !== String(relay.args.validator).toLowerCase(), String(relay.args.relayer));
+    check("J1 receipt verifies", (await buyer.ae.verifyReceipt(id)).pass);
+    rows.push({ id: "J1", jobId: id.toString(), outcome: "completed", staged: false, budget: j.budget.toString(), txs: { ...(await lifecycle(id)), relay: relay.transactionHash }, note: "1 rate; validator-signed verdict relayed by a third party" });
+    mode = "relay";
+  } else {
   const j1 = hire({ ...base, symbols: ["EURm"], agentId: honestId });
   // wait for the signed verdict, then relay it from a different wallet
   for (let i = 0; i < 200 && !signed.some((v) => v.approve); i++) await sleep(1000);
@@ -220,6 +252,7 @@ async function main() {
   check("J1 verdict relayed by a wallet that is not the validator", relayer.address !== validatorCtx.address, relayer.address);
   check("J1 receipt verifies", r1.verified);
   rows.push({ id: "J1", jobId: r1.jobId.toString(), outcome: "completed", staged: false, budget: r1.budget.toString(), txs: { ...(await lifecycle(r1.jobId)), relay: relayTx }, note: "1 rate; validator-signed verdict relayed by a third party" });
+  }
 
   console.log("\n[J2] honest provider, 3 rates");
   const r2 = await hire({ ...base, symbols: ["USDm", "EURm", "BRLm"], agentId: honestId });

@@ -356,6 +356,21 @@ export class AgentEscrow {
     return { count: BigInt(count), value: BigInt(value), decimals: Number(decimals) };
   }
 
+  /**
+   * eth_getLogs with a retry for load-balanced RPCs (Forno): a range ending at the head reported by one node can be
+   * "out of range" on a node that has not seen that block yet (E43). Other errors are thrown at once.
+   */
+  private async logs(params: object): Promise<Log[]> {
+    for (let i = 0; ; i++) {
+      try {
+        return (await this.publicClient.getLogs(params as never)) as Log[];
+      } catch (e) {
+        if (i >= this.simulateRetries + 3 || !/out of range|header not found|unknown block/i.test(String((e as Error).message))) throw e;
+        await new Promise((r) => setTimeout(r, this.retryDelayMs));
+      }
+    }
+  }
+
   /** Splits [from, to] into chunks of `logChunk` blocks. */
   private chunks(from: bigint, to: bigint): [bigint, bigint][] {
     const out: [bigint, bigint][] = [];
@@ -370,7 +385,7 @@ export class AgentEscrow {
     const logs: Log[] = [];
     for (let i = 0; i < parts.length; i += this.logConcurrency) {
       const batch = await Promise.all(
-        parts.slice(i, i + this.logConcurrency).map(([a, b]) => this.publicClient.getLogs({ address, fromBlock: a, toBlock: b, ...filter } as never) as Promise<Log[]>),
+        parts.slice(i, i + this.logConcurrency).map(([a, b]) => this.logs({ address, fromBlock: a, toBlock: b, ...filter })),
       );
       for (const l of batch) logs.push(...l);
     }
@@ -390,7 +405,7 @@ export class AgentEscrow {
     for (let i = 0; i < parts.length && fromBlock === null; i += this.logConcurrency) {
       const batch = await Promise.all(
         parts.slice(i, i + this.logConcurrency).map(([a, b]) =>
-          this.publicClient.getLogs({ address: d.core, event: created, args: { jobId }, fromBlock: a, toBlock: b } as never) as Promise<Log[]>,
+          this.logs({ address: d.core, event: created, args: { jobId }, fromBlock: a, toBlock: b }),
         ),
       );
       const hit = batch.flat()[0];
@@ -402,7 +417,7 @@ export class AgentEscrow {
     for (let i = 0; i < fwd.length; i += this.logConcurrency) {
       const batch = await Promise.all(
         fwd.slice(i, i + this.logConcurrency).map(([a, b]) =>
-          this.publicClient.getLogs({ address: this.hooks, event: outcomeEv, args: { jobId }, fromBlock: a, toBlock: b } as never) as Promise<Log[]>,
+          this.logs({ address: this.hooks, event: outcomeEv, args: { jobId }, fromBlock: a, toBlock: b }),
         ),
       );
       const hit = batch.flat()[0];

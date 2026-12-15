@@ -59,3 +59,31 @@ describe("findJobWindow", () => {
     await expect(ae.findJobWindow(77n)).rejects.toThrow(/JobCreated not found/);
   });
 });
+
+describe("load-balanced RPC lag", () => {
+  it("retries a log query that a lagging node rejects as out of range (E43)", async () => {
+    const { client, calls } = fakeClient({ head: 1_010_000n, createdAt: 1_009_000n, outcomeAt: 1_009_500n, maxRange: 5_000n });
+    let failuresLeft = 2;
+    const inner = client.getLogs;
+    client.getLogs = async (q) => {
+      if (failuresLeft-- > 0) throw new Error("RPC Request failed. Details: block is out of range");
+      return inner(q);
+    };
+    const ae = new AgentEscrow({ publicClient: client as never, deployment, retryDelayMs: 1 });
+    expect(await ae.findJobWindow(5n)).toEqual({ fromBlock: 1_009_000n, toBlock: 1_009_500n });
+    expect(calls.length).toBeGreaterThan(0);
+  });
+
+  it("does not retry other errors", async () => {
+    const { client } = fakeClient({ head: 1_010_000n, createdAt: 1_009_000n, maxRange: 5_000n });
+    let n = 0;
+    client.getLogs = async () => {
+      n++;
+      throw new Error("execution reverted");
+    };
+    const ae = new AgentEscrow({ publicClient: client as never, deployment, retryDelayMs: 1 });
+    await expect(ae.findJobWindow(5n)).rejects.toThrow(/execution reverted/);
+    expect(n).toBeLessThanOrEqual(6); // one try per chunk in the first parallel batch, no retries
+  });
+});
+

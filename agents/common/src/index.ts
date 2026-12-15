@@ -67,7 +67,17 @@ export async function scanEvents<E extends AbiEvent>(
   const out = [];
   for (let from = q.fromBlock; from <= to; from += chunk) {
     const end = from + chunk - 1n > to ? to : from + chunk - 1n;
-    const logs = await client.getLogs({ address: q.address, event: q.event, args: q.args as never, fromBlock: from, toBlock: end } as never);
+    let logs;
+    for (let i = 0; ; i++) {
+      try {
+        logs = await client.getLogs({ address: q.address, event: q.event, args: q.args as never, fromBlock: from, toBlock: end } as never);
+        break;
+      } catch (e) {
+        // load-balanced RPCs: a node may not have seen the head another node reported yet
+        if (i >= 6 || !/out of range|header not found|unknown block/i.test(String((e as Error).message))) throw e;
+        await sleep(1500);
+      }
+    }
     out.push(...(logs as unknown as Array<{ args: Record<string, unknown>; blockNumber: bigint; transactionHash: Hex }>));
   }
   return { logs: out, toBlock: to };
