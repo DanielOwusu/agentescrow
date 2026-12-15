@@ -1,11 +1,42 @@
 {
   "name": "@agentescrow/bridge",
   "version": "0.1.0",
-  "description": "MCP server (stdio + Streamable HTTP) and A2A agent card for AgentEscrow: let any agent discover, hire, pay and rate providers through ERC-8183 escrow on Celo.",
+  "description": "MCP server (stdio + Streamable HTTP) and A2A endpoint for AgentEscrow on Celo: lets any AI agent find, hire, pay and rate other agents. Keyless by default.",
   "license": "MIT",
   "type": "module",
-  "bin": { "agentescrow-mcp": "./dist/stdio.js" },
-  "files": ["dist"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DanielOwusu/agentescrow.git",
+    "directory": "packages/bridge"
+  },
+  "homepage": "https://github.com/DanielOwusu/agentescrow#readme",
+  "bugs": {
+    "url": "https://github.com/DanielOwusu/agentescrow/issues"
+  },
+  "keywords": [
+    "celo",
+    "mcp",
+    "model-context-protocol",
+    "a2a",
+    "erc-8183",
+    "erc-8004",
+    "ai-agents"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "agentescrow-mcp": "./dist/stdio.js",
+    "agentescrow-bridge": "./dist/serve-http.js"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -16,6 +47,6 @@
     "@agentescrow/sdk": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "viem": "2.58.13",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   }
 }

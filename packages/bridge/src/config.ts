@@ -2,12 +2,13 @@ import { readFileSync } from "node:fs";
 import { createPublicClient, createWalletClient, http, type Address, type Chain, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { celo, celoSepolia } from "viem/chains";
-import { AgentEscrow, deploymentFromJson, type DeploymentJson } from "@agentescrow/sdk";
+import { AgentEscrow, deploymentFromJson, knownDeployment, type DeploymentJson } from "@agentescrow/sdk";
 import type { BridgeOptions } from "./server.js";
 
 /**
  * Env:
- *  AGENTESCROW_DEPLOYMENT   path to deployments/<chainId>.json (required)
+ *  AGENTESCROW_DEPLOYMENT   optional path to deployments/<chainId>.json (default: built-in deployment for AGENTESCROW_CHAIN)
+ *  AGENTESCROW_CHAIN        42220 (Celo mainnet, default) or 11142220 (Celo Sepolia)
  *  RPC_URL                  optional RPC override
  *  AGENTESCROW_ALLOW_SEND   "true" to let the bridge sign and send (default: unsigned txs only)
  *  AGENTESCROW_SIGNER_PK    scoped agent key, only read when sending is allowed
@@ -15,8 +16,9 @@ import type { BridgeOptions } from "./server.js";
  */
 export function bridgeOptionsFromEnv(env = process.env): BridgeOptions {
   const file = env.AGENTESCROW_DEPLOYMENT;
-  if (!file) throw new Error("AGENTESCROW_DEPLOYMENT is required (path to deployments/<chainId>.json)");
-  const dep = deploymentFromJson(JSON.parse(readFileSync(file, "utf8")) as DeploymentJson);
+  const dep = file
+    ? deploymentFromJson(JSON.parse(readFileSync(file, "utf8")) as DeploymentJson)
+    : knownDeployment(Number(env.AGENTESCROW_CHAIN ?? 42220));
   const chain: Chain = dep.chainId === 42220 ? celo : celoSepolia;
   const transport = http(env.RPC_URL ?? chain.rpcUrls.default.http[0]);
   const publicClient = createPublicClient({ chain, transport });

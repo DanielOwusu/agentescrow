@@ -1,9 +1,31 @@
 {
   "name": "@agentescrow/sdk",
   "version": "0.1.0",
-  "description": "TypeScript SDK for AgentEscrow: ERC-8183 escrowed agent jobs with independence checks and escrow-backed ERC-8004 reputation on Celo.",
+  "description": "TypeScript SDK (viem) for AgentEscrow on Celo: ERC-8183 escrowed agent jobs, Self Agent ID independence checks and payment-backed ERC-8004 reputation.",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DanielOwusu/agentescrow.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/DanielOwusu/agentescrow#readme",
+  "bugs": {
+    "url": "https://github.com/DanielOwusu/agentescrow/issues"
+  },
+  "keywords": [
+    "celo",
+    "erc-8183",
+    "erc-8004",
+    "self-agent-id",
+    "ai-agents",
+    "escrow",
+    "reputation",
+    "viem"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -13,9 +35,13 @@
     }
   },
   "files": [
-    "dist",
-    "README.md"
+    "LICENSE",
+    "README.md",
+    "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",

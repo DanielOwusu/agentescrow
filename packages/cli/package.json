@@ -1,13 +1,36 @@
 {
-  "name": "@agentescrow/cli",
+  "name": "agentescrow",
   "version": "0.1.0",
-  "description": "agentescrow verify <jobId>: recompute an AgentEscrow receipt from Celo chain data and check it against the hook and the ERC-8004 registry.",
+  "description": "Verify AgentEscrow job receipts on Celo from chain data: npx agentescrow verify <jobId>. Read-only, no keys.",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DanielOwusu/agentescrow.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/DanielOwusu/agentescrow#readme",
+  "bugs": {
+    "url": "https://github.com/DanielOwusu/agentescrow/issues"
+  },
+  "keywords": [
+    "celo",
+    "erc-8183",
+    "erc-8004",
+    "verify",
+    "ai-agents",
+    "reputation",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "bin": {
     "agentescrow": "./dist/index.js"
   },
   "files": [
+    "LICENSE",
+    "README.md",
     "dist"
   ],
   "scripts": {
