@@ -318,6 +318,11 @@ export class AgentEscrow {
     return { agentId: ev.args.agentId, hash };
   }
 
+  /** Replaces the agent URI (registration file) of an ERC-8004 agent the connected wallet owns. */
+  async setAgentURI(agentId: bigint, agentURI: string): Promise<Hex> {
+    return this.write(this.deployment.identityRegistry, erc8004IdentityExtraAbi as Abi, "setAgentURI", [agentId, agentURI]);
+  }
+
   // ─────────────────────────── reads ───────────────────────────
 
   async getJob(jobId: bigint): Promise<Job> {
