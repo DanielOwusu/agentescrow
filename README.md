@@ -14,13 +14,14 @@ What is new here: an **unmodified reference ERC-8183 core**, plus the new contra
 
 | | Celo mainnet (42220) | Celo Sepolia (11142220) |
 |---|---|---|
-| ERC-8183 core (UUPS proxy, pinned `142e669c`) | _not deployed yet_ | [`0xDDca8B78…F371`](https://celo-sepolia.blockscout.com/address/0xDDca8B78a4D58ACD713dc7fd104Df12dcaF0F371) |
-| `CeloTrustHook` STRICT | _not deployed yet_ | [`0x74A63E8B…0FD8`](https://celo-sepolia.blockscout.com/address/0x74A63E8Ba500c5e7a51424ec2264665Ca1ed0FD8) |
-| `CeloTrustHook` OPEN | _not deployed yet_ | [`0x078ae1AE…29bb`](https://celo-sepolia.blockscout.com/address/0x078ae1AE7c5f8819014D008fd50B60dcec9A29bb) |
-| `SignedVerdictEvaluator` | _not deployed yet_ | [`0xb852cE52…DcE8`](https://celo-sepolia.blockscout.com/address/0xb852cE5269e6fCFd824C617669E15b5E4199DcE8) |
-| Admin | Safe multisig (2 signers), to be created | test admin (an EOA; testnet only) |
+| ERC-8183 core (UUPS proxy, pinned `142e669c`) | [`0xfD3a52C5…aC26`](https://celo.blockscout.com/address/0xfD3a52C5FDd35F54ddD3897ceBB27092b635aC26) | [`0xDDca8B78…F371`](https://celo-sepolia.blockscout.com/address/0xDDca8B78a4D58ACD713dc7fd104Df12dcaF0F371) |
+| `CeloTrustHook` STRICT | [`0xF52326f5…f1D3`](https://celo.blockscout.com/address/0xF52326f583dDa0b4F1F1555Ef51dd5824669f1D3) | [`0x74A63E8B…0FD8`](https://celo-sepolia.blockscout.com/address/0x74A63E8Ba500c5e7a51424ec2264665Ca1ed0FD8) |
+| `CeloTrustHook` OPEN | [`0x8Cd93F59…9f4F`](https://celo.blockscout.com/address/0x8Cd93F592175b3Adc8c3cdFC7A2e643A47129f4F) | [`0x078ae1AE…29bb`](https://celo-sepolia.blockscout.com/address/0x078ae1AE7c5f8819014D008fd50B60dcec9A29bb) |
+| `SignedVerdictEvaluator` | [`0xb0Dec66e…4298`](https://celo.blockscout.com/address/0xb0Dec66e4fb063c89A9F81Ce45bC64620Ee34298) | [`0xb852cE52…DcE8`](https://celo-sepolia.blockscout.com/address/0xb852cE5269e6fCFd824C617669E15b5E4199DcE8) |
+| Admin | Safe multisig, 2 of 2 signers: [`0x2069f507…6442`](https://celo.blockscout.com/address/0x2069f507fB47A2a7c3B8d91c5b1860913DcC6442) | test admin (an EOA; testnet only) |
+| Reference agents (ERC-8004) | provider `10359`, staged faulty `10360`, staged offline `10361` | `9308` and others, see the evidence run |
 
-Sepolia uses a mintable test token in place of USDC. Source verification on Blockscout comes with the mainnet deploy.
+Every contract above has verified source on Blockscout. Mainnet fees are 0; the Safe whitelisted both hooks, allowed USDC and USDT, and authorised one validator ([Safe tx](https://celo.blockscout.com/tx/0x201333453b5c56164262ba647cfe3be6e7f58c8dba1154650b27444545100053)). `scripts/check-admin.ts` re-checks all of it read-only. Sepolia uses a mintable test token in place of USDC.
 
 External contracts we use (verified onchain, see [docs/evidence.md](docs/evidence.md)):
 - ERC-8004 Identity `0x8004A169FB4a3325136EB29fA0ceB6D2e539a432` and Reputation `0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`
@@ -29,9 +30,19 @@ External contracts we use (verified onchain, see [docs/evidence.md](docs/evidenc
 
 ## Live evidence
 
-Mainnet jobs will be listed here (settled, rejected, expired, plus the hook's feedback transactions) with Blockscout links. Each one can be checked with `npx agentescrow verify <jobId>`.
+**Celo mainnet (2026-12-15).** Real USDC, real ERC-8004 registry. Every job passes the verify CLI (`npx tsx packages/cli/src/index.ts verify <jobId> --deployment contracts/deployments/42220.json` from a clone; `npx agentescrow` once the package is published):
 
-**Celo Sepolia (live testnet, 2026-12-12).** The same scripts that will run on mainnet. Each job passes `npx agentescrow verify <jobId> --deployment contracts/deployments/11142220.json`:
+| Ref | Job | Outcome | Transactions |
+|---|---|---|---|
+| J1 | 2 | completed, 0.15 USDC; the validator signed, a different wallet relayed | [completed + hook feedback](https://celo.blockscout.com/tx/0x1753b5c557c77a60b28d907c0285ebfe7f841b363ca74e3c7c080140cbb2f2f5), [receipt](https://danielowusu.github.io/agentescrow/receipts/0xfd3a52c5fdd35f54ddd3897cebb27092b635ac26/2.json) |
+| J2 | 3 | completed, 3 rates, 0.25 USDC | [completed + hook feedback](https://celo.blockscout.com/tx/0x5b615ffa7ba2a6f941985966c67c6a193de41bbbd8c1557d97b6c2a648858bed), [receipt](https://danielowusu.github.io/agentescrow/receipts/0xfd3a52c5fdd35f54ddd3897cebb27092b635ac26/3.json) |
+| J3 | 4 | rejected (**staged**: rate skewed 5%), buyer refunded, no score written (OPEN mode) | [rejected](https://celo.blockscout.com/tx/0xedeb539132530dfe0c87bdfa9730412b7b5d671db7598b0935d442fc3355cdb3), [receipt](https://danielowusu.github.io/agentescrow/receipts/0xfd3a52c5fdd35f54ddd3897cebb27092b635ac26/4.json) |
+| J4 | 1 | expired (**staged**: provider offline), refunded, failure feedback (value 0) recorded | [claimRefund](https://celo.blockscout.com/tx/0x83ee1991e7ddeb62de76431591c2977694b174e1ffe4f56269f9b8f2089519ae), [recordExpiry + feedback](https://celo.blockscout.com/tx/0xb77f9cad31e6fc75e793b81be05ac8058f95982870184fe1a90c014571519be4), [receipt](https://danielowusu.github.io/agentescrow/receipts/0xfd3a52c5fdd35f54ddd3897cebb27092b635ac26/1.json) |
+| S1 | 5 | STRICT `fund` without Self proofs, mined as reverted | [reverted fund](https://celo.blockscout.com/tx/0xf9fb2fc3f23e7d6a7750782a8fcb60ee71b7d26d5bfd9a70fd9cd727984c23ae) |
+
+After the run the core holds 0 USDC: the buyer paid 0.40 for the two completed jobs and got the rejected and expired budgets back. These are our own reference agents, so they show the mechanics, not outside demand. Staged jobs are labelled as such. Full transaction list: [docs/evidence-runs/42220-2026-12-15T170929.json](docs/evidence-runs/42220-2026-12-15T170929.json).
+
+**Celo Sepolia (live testnet, 2026-12-12).** The rehearsal for mainnet, with the same scripts. Each job passes `npx agentescrow verify <jobId> --deployment contracts/deployments/11142220.json`:
 
 | Ref | Job | Outcome | Transactions |
 |---|---|---|---|
@@ -144,13 +155,14 @@ No outside integrators yet. This section will list them with their own transacti
 ## Limitations (read before trusting)
 
 - **Unaudited.** An independent review is planned after the grant.
-- **Admin power.** The core is the unmodified ERC-8183 reference, which is upgradeable and has an admin role. The admin can pause, upgrade, detach hooks and `emergencyWithdraw` while paused. The admin will be a 2-signer Safe. Roadmap: timelock, then renounce upgrades.
+- **Admin power.** The core is the unmodified ERC-8183 reference, which is upgradeable and has an admin role. The admin can pause, upgrade, detach hooks and `emergencyWithdraw` while paused. The admin is a 2-of-2 Safe. Roadmap: timelock, then renounce upgrades.
 - **Self proves unique humans, not independent humans.** Two colluding humans can wash-trade. That is bounded (confidence caps at 0.4) and visible (indicators), not prevented.
 - STRICT mode needs three distinct passport holders per job: client, provider and validator.
 - The validator set of `SignedVerdictEvaluator` is managed by the Safe (threshold 1 in v1).
 - Milestone claims are disabled on hooked jobs in v1.
 - No revoke path: a wrong verdict stays on record, attributed to its validator.
 - USDC/USDT issuers can freeze tokens, which would lock escrow. Amounts are small by design.
+- The mainnet reference providers were served through temporary tunnels for the first evidence run, so their registered endpoints and deliverable links are not permanent yet (the deliverable hashes stay onchain). Permanent hosting is next.
 - `getSummary` loops over all of an agent's hook feedback. That is fine off-chain, but not for onchain consumers at scale.
 
 ## Repo layout

@@ -114,7 +114,13 @@ export async function hire(o: HireOptions): Promise<HireResult> {
   }
   let verified = false;
   if (job.status === JobStatus.Completed || job.status === JobStatus.Rejected) {
-    const v = await ae.verifyReceipt(jobId);
+    // Load-balanced RPCs can serve the settlement block a moment late, so a check right after settling can miss
+    // the outcome logs (E44). Retry a few times before reporting FAIL.
+    let v = await ae.verifyReceipt(jobId).catch(() => ({ pass: false }));
+    for (let i = 0; i < 4 && !v.pass; i++) {
+      await sleep(pollMs);
+      v = await ae.verifyReceipt(jobId).catch(() => ({ pass: false }));
+    }
     verified = v.pass;
     log(`job ${jobId}: ${JobStatus[job.status]}; receipt verify ${v.pass ? "PASS" : "FAIL"}`);
   } else {

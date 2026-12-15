@@ -65,3 +65,25 @@
 ### Next
 - USDC for the buyer (friend converting on Binance; 3 USDC → AE_BUYER).
 - Mainnet dry run (simulation, no keys), then Daniel broadcasts the deploy from his terminal.
+
+## 2026-12-15 (Day 5)
+
+### Done
+- **Celo mainnet is live** (E40–E44):
+  - The core, both hooks and the evaluator were deployed by a fresh deployer with no roles, and their sources are verified on Blockscout.
+  - The 2-of-2 Safe executed the admin batch (hooks, USDC/USDT, validator; fees 0), and `check-admin.ts` reports PREFLIGHT OK.
+- **Mainnet evidence run:** 2 completed jobs, 1 staged rejection, 1 staged expiry, and 1 STRICT revert. Every receipt passes the verify CLI, and the core holds 0 afterwards.
+- **Fixes found on mainnet:**
+  - job-event lookups chunked, plus a retry for lagging Forno nodes (Forno's log range is now 5000 blocks)
+  - `--resume-j1/--resume-j4` on the evidence script
+  - SDK `setAgentURI` and `scripts/set-agent-endpoint.ts`
+  - the buyer retries its receipt check
+- `scripts/verify-sources.sh` now uses Blockscout's v2 standard-input API, with constructor args taken from the broadcast.
+- README: mainnet deployments and evidence tables.
+
+### Next
+- Permanent hosting for the reference provider and validator (the tunnels were temporary), then update the agents' endpoints.
+- Self Agent ID registrations, then a STRICT completed job and a same-human revert.
+- Fill the mainnet fields in the application and submit. Record the demo video.
+- Publish the CLI/SDK to npm (needs Daniel's OK on the package name).
+

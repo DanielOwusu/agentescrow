@@ -1,0 +1,90 @@
+{
+  "chainId": 42220,
+  "local": false,
+  "deployment": {
+    "chainId": 42220,
+    "core": "0xfD3a52C5FDd35F54ddD3897ceBB27092b635aC26",
+    "evaluator": "0xb0Dec66e4fb063c89A9F81Ce45bC64620Ee34298",
+    "strictHook": "0xF52326f583dDa0b4F1F1555Ef51dd5824669f1D3",
+    "openHook": "0x8Cd93F592175b3Adc8c3cdFC7A2e643A47129f4F",
+    "identityRegistry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "reputationRegistry": "0x8004BAa17C55a88189AE136b182e5fdA19dE9b63",
+    "selfRegistry": "0xaC3DF9ABf80d0F5c020C06B04Cced27763355944",
+    "tokens": {
+      "USDC": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
+      "USDT": "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e"
+    },
+    "deployedAtBlock": "85378307"
+  },
+  "rows": [
+    {
+      "id": "J1",
+      "jobId": "2",
+      "outcome": "completed",
+      "staged": false,
+      "budget": "150000",
+      "txs": {
+        "created": "0xf1d131bd0cb5e33300fda8534db909642b3f15b7ccbf342c89b9139e359e552b",
+        "funded": "0x6938c1e0ca9795a8db890a1f2cd79f88b81b7118c00346ff99681d9b15277f9d",
+        "submitted": "0x96d7b95c2e2565c3bee13da0e7f987bcecc1990a887589ef0dc422d7f7fad0ec",
+        "completed": "0x1753b5c557c77a60b28d907c0285ebfe7f841b363ca74e3c7c080140cbb2f2f5",
+        "relay": "0x1753b5c557c77a60b28d907c0285ebfe7f841b363ca74e3c7c080140cbb2f2f5"
+      },
+      "note": "1 rate; validator-signed verdict relayed by a third party"
+    },
+    {
+      "id": "J2",
+      "jobId": "3",
+      "outcome": "completed",
+      "staged": false,
+      "budget": "250000",
+      "txs": {
+        "created": "0x01c57b0321f5569623e1994d69b9177417bc54ce9bad969f309f99319286ad87",
+        "funded": "0x794da15fde409252d8f4c8795058f151c5b81bd5d9bd852b7aa8ad84c8d684a5",
+        "submitted": "0xfc8431400f3acb9535d6b864dd9c9dea8c8a20ce975f9ff334873a7734c99765",
+        "completed": "0x5b615ffa7ba2a6f941985966c67c6a193de41bbbd8c1557d97b6c2a648858bed"
+      },
+      "note": "3 rates, priced per rate"
+    },
+    {
+      "id": "J3",
+      "jobId": "4",
+      "outcome": "rejected",
+      "staged": true,
+      "budget": "120000",
+      "txs": {
+        "created": "0x298a85fd6a5936b02975ef43993845d5f086ac9b6ea9ee1c9aca0dc36f8eea72",
+        "funded": "0x2635ab6e2b66bc761703099ad2de3e57a5e1ff0865e59b2c8f6487fa8de30464",
+        "submitted": "0x9c0a384fe6b90ee562272b55a0c31874f460dc608d460cf0a2e421d6e9f6e45d",
+        "rejected": "0xedeb539132530dfe0c87bdfa9730412b7b5d671db7598b0935d442fc3355cdb3"
+      },
+      "note": "STAGED: provider skewed a rate by 5%; validator rejected (mismatch); buyer refunded"
+    },
+    {
+      "id": "J4",
+      "jobId": "1",
+      "outcome": "expired",
+      "staged": true,
+      "budget": "130000",
+      "txs": {
+        "created": "0x5d605b406ca90b0c5e9a44034b494e450b61f8350b31b5734fd13c89c1c08f2e",
+        "funded": "0xebb3cf2f56f61fe5f96435fe77546e44d8ce1e9a09c15563b003804e9422cd2b",
+        "expired": "0x83ee1991e7ddeb62de76431591c2977694b174e1ffe4f56269f9b8f2089519ae",
+        "claimRefund": "0x83ee1991e7ddeb62de76431591c2977694b174e1ffe4f56269f9b8f2089519ae",
+        "recordExpiry": "0xb77f9cad31e6fc75e793b81be05ac8058f95982870184fe1a90c014571519be4"
+      },
+      "note": "STAGED: provider priced the job and never delivered; failure feedback (value 0) written by recordExpiry"
+    },
+    {
+      "id": "S1",
+      "jobId": "5",
+      "outcome": "fund-reverted",
+      "staged": true,
+      "txs": {
+        "create": "0x799fc286dc89494bc09b98882ca57b966cf24ef4bbf388568f19a8210c3c7bef",
+        "revertedFund": "0xf9fb2fc3f23e7d6a7750782a8fcb60ee71b7d26d5bfd9a70fd9cd727984c23ae"
+      },
+      "note": "STRICT gate: parties without Self Agent ID proofs cannot fund"
+    }
+  ]
+}
