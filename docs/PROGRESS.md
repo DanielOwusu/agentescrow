@@ -87,3 +87,16 @@
 - Fill the mainnet fields in the application and submit. Record the demo video.
 - Publish the CLI/SDK to npm (needs Daniel's OK on the package name).
 
+
+## 2026-12-16 (Day 6)
+
+### Done
+- **S2 same-human revert on mainnet** (job 6): two Self agents with one passport; the STRICT hook blocked `fund` with `SameHuman`.
+- **npm:** `@agentescrow/sdk`, `@agentescrow/cli` and `@agentescrow/bridge` 0.1.0 published, with the mainnet deployment built in (D-016, E48). `npx -y @agentescrow/cli verify 2` passes from a clean machine.
+- **KarmaGAP profile** created (E46). Application answers and budget drafted (local only).
+- **Demo video:** 107 s, Daniel's voice-over, burned-in captions, real Blockscout captures and real CLI output. Built with HyperFrames; the working files are in the gitignored `video/` folder.
+
+### Next
+- Daniel uploads the video, fixes the form fields, and submits the application.
+- A 5th settled job and permanent hosting for the reference agents.
+- A STRICT completed job with three different people (volunteers).
